@@ -1,6 +1,6 @@
 // قارئ السعرات: Service Worker حتى يفتح التطبيق بدون نت.
 // غيّر VERSION عند كل نشر حتى تتحدّث النسخة المحفوظة عند المستخدمين.
-const VERSION = 'cr-v5-2026-12-15';
+const VERSION = 'cr-v6-2026-12-15';
 const SHELL = [
   './', './index.html', './barcode-app.html', './ds.css', './manifest.json', './anthropic-sdk.js',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'
