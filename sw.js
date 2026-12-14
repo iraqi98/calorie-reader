@@ -1,12 +1,12 @@
 // قارئ السعرات: Service Worker حتى يفتح التطبيق بدون نت.
 // غيّر VERSION عند كل نشر حتى تتحدّث النسخة المحفوظة عند المستخدمين.
-const VERSION = 'cr-v6-2026-12-15';
+const VERSION = 'cr-v7-2026-12-15';
 const SHELL = [
   './', './index.html', './barcode-app.html', './ds.css', './manifest.json', './anthropic-sdk.js',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'
 ];
-// مصادر خارجية نحفظها بعد أول تحميل (الخطوط ومكتبة الباركود)
-const CDN = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|unpkg\.com)\//;
+// مصادر خارجية نحفظها بعد أول تحميل (الخطوط ومكتبة الباركود وقارئ الصور وملفات لغاته)
+const CDN = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|unpkg\.com|cdn\.jsdelivr\.net)\//;
 // طلبات لازم تروح للنت دائمًا (القراءة بالذكاء الاصطناعي وقاعدة المنتجات)
 const LIVE = /^https:\/\/(api\.anthropic\.com|world\.openfoodfacts\.org)\//;
 

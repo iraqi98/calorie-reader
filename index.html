@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>قارئ السعرات</title>
-<meta name="claude:search" content="تطبيق عربي لقراءة السعرات الحرارية من صورة ملصق القيم الغذائية أو صورة المنتج بكاميرا الهاتف. يلتقط المستخدم صورة فيقرأ الذكاء الاصطناعي السعرات والبروتين والكربوهيدرات والدهون والسكر في بطاقة منتج، ثم يحدد الكمية ويضيفها إلى سجل اليوم. تعرض الشاشة الرئيسية دائرة سعرات كبيرة وبطاقة الماء وبطاقة الوزن برسم بياني والوجبات المفضّلة وسجل اليوم، مع شريط تنقّل سفلي وزر كاميرا عائم وإعدادات لحاسبة الهدف، بألوان خضراء نعناعية. يشبه تطبيقات عدّ السعرات مثل يوميات الطعام.">
+<meta name="claude:search" content="تطبيق عربي مجاني لقراءة السعرات الحرارية من صورة ملصق القيم الغذائية بكاميرا الهاتف، أو من باركود المنتج. تُقرأ الأرقام على الجهاز نفسه ثم يؤكدها المستخدم، ويحدد الكمية ويضيفها إلى سجل اليوم. فيه دائرة سعرات كبيرة وبطاقة الماء والوزن برسم بياني والوجبات المفضّلة، مع شريط تنقّل سفلي وزر كاميرا عائم، بألوان خضراء نعناعية. يشبه تطبيقات عدّ السعرات.">
 <meta name="theme-color" content="#f2f8f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#08140f" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
@@ -37,6 +37,12 @@
 #left{margin-top:var(--s4);font-size:var(--fs-sm);padding:var(--s1) var(--s4)}
 .over #left{background:var(--accent-soft);color:var(--accent-ink)}
 #left .ico{width:16px;height:16px}
+
+/* نموذج تأكيد الأرقام المقروءة على الجهاز */
+#ocrForm .grid2{margin-top:var(--s3)}
+#ocrForm input[type=text]{width:100%}
+#ocrRaw{white-space:pre-wrap;font-size:var(--fs-sm);color:var(--mut);max-height:160px;overflow:auto;margin-top:var(--s2)}
+#ocrForm details{margin-top:var(--s3)}
 
 /* تنبيه المفتاح */
 .nudge{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) var(--s4);border-radius:var(--r-md);background:var(--accent-soft);color:var(--ink);text-decoration:none;min-height:var(--tap)}
@@ -170,9 +176,9 @@ details[open] summary .ico{transform:rotate(180deg)}
           <span class="pill" id="left"></span>
         </section>
 
-        <a class="nudge" id="keyNudge" href="#prefs" hidden>
-          <span class="badge"><svg class="ico"><use href="#i-key"/></svg></span>
-          <span>حتى تشتغل قراءة الصور، حط مفتاحك بالإعدادات.</span>
+        <a class="nudge" id="keyNudge" href="barcode-app.html" hidden>
+          <span class="badge"><svg class="ico"><use href="#i-bar"/></svg></span>
+          <span>المنتج عليه باركود؟ امسحه وتطلع سعراته فورًا، ببلاش.</span>
           <svg class="ico" style="transform:rotate(90deg)"><use href="#i-chev"/></svg>
         </a>
 
@@ -221,8 +227,8 @@ details[open] summary .ico{transform:rotate(180deg)}
     <!-- ===== الإعدادات ===== -->
     <div class="view" id="v-prefs" hidden>
       <section class="card" id="keyCard" hidden aria-labelledby="hKey">
-        <div class="card-h"><span class="badge"><svg class="ico"><use href="#i-key"/></svg></span><h2 id="hKey">مفتاح القراءة</h2></div>
-        <p class="mut" id="keyTxt">حتى تشتغل قراءة الصور هنا، ضع مفتاح Claude API مالتك مرة وحدة. ينحفظ على هذا الجهاز بس، وما يروح لأي مكان غير Anthropic. تسوّي المفتاح من console.anthropic.com، وكلفة كل صورة تنحسب على حسابك.</p>
+        <div class="card-h"><span class="badge"><svg class="ico"><use href="#i-key"/></svg></span><h2 id="hKey">قراءة أذكى (اختياري)</h2></div>
+        <p class="mut" id="keyTxt">التطبيق مجاني ويقرأ الملصق على جهازك بدون أي مفتاح. إذا تريد قراءة أدق، وتتعرّف حتى على الأكل بدون ملصق، تكدر تضع مفتاح Claude API (من console.anthropic.com). المفتاح ينحفظ على هذا الجهاز بس، وكلفة كل صورة تنحسب على حسابك.</p>
         <div class="row" style="margin-top:var(--s4)"><input type="password" id="keyIn" dir="ltr" autocomplete="off" placeholder="sk-ant-..." aria-label="مفتاح Claude API"><button type="button" id="keySave" class="primary">احفظ</button></div>
         <button type="button" id="keyDel" class="ghost danger" hidden style="margin-top:var(--s2)"><svg class="ico"><use href="#i-trash"/></svg>احذف المفتاح من هذا الجهاز</button>
       </section>
@@ -267,6 +273,21 @@ details[open] summary .ico{transform:rotate(180deg)}
   </div>
   <p class="note-err" id="errMsg" hidden></p>
   <div class="skel" id="busy2" aria-hidden="true" style="margin-top:var(--s5)"><i class="blk"></i><i></i><i class="w40"></i></div>
+  <div id="ocrForm" hidden>
+    <p class="mut" id="ocrMsg" style="margin-top:var(--s4)">قريت هاي الأرقام من الملصق. قارنها ويا الملصق وصحّح أي رقم غلط قبل المتابعة.</p>
+    <div class="grid2">
+      <label class="field" style="grid-column:1/-1">اسم المنتج<input type="text" id="oName" autocomplete="off" placeholder="مثلًا: بسكت بالشوكولاتة"></label>
+      <label class="field">الأرقام المكتوبة لكل<select id="oBasis"><option value="100">100 غ أو 100 مل</option><option value="srv">حصة واحدة</option></select></label>
+      <label class="field" id="oSrvF">حجم الحصة (غ)<input type="number" id="oSrv" inputmode="decimal" min="1"></label>
+      <label class="field">السعرات<input type="number" id="oKcal" inputmode="decimal" min="0"></label>
+      <label class="field">البروتين (غ)<input type="number" id="oProtein" inputmode="decimal" min="0"></label>
+      <label class="field">الكربوهيدرات (غ)<input type="number" id="oCarbs" inputmode="decimal" min="0"></label>
+      <label class="field">الدهون (غ)<input type="number" id="oFat" inputmode="decimal" min="0"></label>
+      <label class="field">السكر (غ)<input type="number" id="oSugar" inputmode="decimal" min="0"></label>
+    </div>
+    <button class="primary wide" id="oOk" type="button" style="margin-top:var(--s4)"><svg class="ico"><use href="#i-check"/></svg>تمام، كمّل</button>
+    <details><summary>النص اللي قريته من الصورة</summary><div id="ocrRaw"></div></details>
+  </div>
   <div id="detail" hidden>
     <label class="qty" for="grams">الكمية التي ستأكلها <span class="mut">(غرام أو مل)</span></label>
     <div class="row" style="margin-top:var(--s2)">
@@ -374,11 +395,11 @@ let readId=0;
 async function handle(file){
   if(!file)return;
   const id=++readId;
-  $('busy').hidden=false;$('busy2').hidden=false;$('out').hidden=true;$('detail').hidden=true;$('errMsg').hidden=true;
+  $('busy').hidden=false;$('busy2').hidden=false;$('out').hidden=true;$('detail').hidden=true;$('errMsg').hidden=true;$('ocrForm').hidden=true;busyTxt('دا أقرا الصورة…');
   $('pic').src=URL.createObjectURL(file);
   openSheet();$('shoot').classList.add('busy');
   try{
-    if(!sample&&!apiKey)throw {message:'حط مفتاح Claude API بالإعدادات حتى أكدر أقرا الصورة.'};
+    if(!sample&&!apiKey){await freeRead(file,id);return}
     if(!sample&&!navigator.onLine)throw {message:'ماكو إنترنت هسه. القراءة تحتاج نت، بس سجلك محفوظ. جرّب من يرجع النت.'};
     const blob=await shrink(file);
     const v=sample?await sample.json(PROMPT,{images:[blob],modelTier:'default'}):await direct(blob);
@@ -397,11 +418,97 @@ async function handle(file){
   }finally{if(id===readId){$('busy').hidden=true;$('busy2').hidden=true;$('shoot').classList.remove('busy')}}
 }
 
+// ===== القراءة المجانية على الجهاز (Tesseract.js، عربي وإنجليزي) =====
+function busyTxt(t){const b=$('busy');b.querySelector('b').textContent=t;b.querySelector('.sr').textContent=t}
+let tessP=null,ocrWorker=null;
+function loadTess(){
+  if(window.Tesseract)return Promise.resolve();
+  return tessP||(tessP=new Promise((ok,no)=>{const sc=document.createElement('script');
+    sc.src='https://unpkg.com/tesseract.js@5.1.1/dist/tesseract.min.js';sc.integrity='sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F';sc.crossOrigin='anonymous';
+    sc.onload=ok;sc.onerror=()=>{tessP=null;no({message:'ما كدرت أحمّل قارئ الصور. تأكد من النت أول مرة، وبعدها يشتغل حتى بدون نت.'})};document.head.append(sc)}));
+}
+async function getWorker(){
+  await loadTess();
+  if(!ocrWorker)ocrWorker=Tesseract.createWorker('eng+ara',1,{logger:m=>{
+    if(m.status==='recognizing text')busyTxt(`دا أقرا الملصق… ${r(m.progress*100)}%`);
+    else if(/load|download|initializ/i.test(m.status||''))busyTxt('دا أجهّز القارئ (أول مرة بس)…');
+  }}).catch(e=>{ocrWorker=null;throw e});
+  return ocrWorker;
+}
+// نكبّر الصورة ونحوّلها رمادي حتى تصير الأرقام أوضح
+async function prep(file){
+  const img=await createImageBitmap(file);
+  const s=Math.min(2,2000/Math.max(img.width,img.height));
+  const c=document.createElement('canvas');c.width=r(img.width*s);c.height=r(img.height*s);
+  const x=c.getContext('2d');x.filter='grayscale(1) contrast(1.4)';x.drawImage(img,0,0,c.width,c.height);
+  return c;
+}
+// يحوّل نص الملصق المقروء إلى قيم غذائية
+function parseLabel(raw){
+  const AR='٠١٢٣٤٥٦٧٨٩',FA='۰۱۲۳۴۵۶۷۸۹';
+  let t=String(raw||'').replace(/[٠-٩]/g,d=>AR.indexOf(d)).replace(/[۰-۹]/g,d=>FA.indexOf(d))
+    .replace(/[٫،]/g,m=>m==='٫'?'.':',').replace(/(\d),(\d)/g,'$1.$2').replace(/(\d)\s*[oO](?=\s*(g|kcal|غ))/g,'$10');
+  const lines=t.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+  const N='(\\d{1,4}(?:\\.\\d{1,2})?)';
+  const firstNum=s=>{const m=s.match(new RegExp(N));return m?parseFloat(m[1]):null};
+  const find=(kw,skip)=>{
+    for(let i=0;i<lines.length;i++){const L=lines[i];
+      if(!kw.test(L)||(skip&&skip.test(L)))continue;
+      const after=L.slice(L.search(kw)).replace(kw,'');
+      let v=firstNum(after);if(v==null)v=firstNum(L);if(v==null&&lines[i+1])v=firstNum(lines[i+1]);
+      if(v!=null)return v}
+    return null};
+  const out={};
+  // السعرات: رقم قبل kcal، أو بعد كلمة السعرات/الطاقة، أو من kJ
+  let m=t.match(new RegExp(N+'\\s*(?:k\\s*cal|kcal|cal\\b|سعر)','i'));
+  if(m)out.kcal=parseFloat(m[1]);
+  if(out.kcal==null){const v=find(/(calories|calorie|سعرات|السعرات|سعرة|الطاقة|طاقة|energy)/i,/(from fat|من الدهون)/i);if(v!=null)out.kcal=v}
+  if(out.kcal==null){m=t.match(new RegExp(N+'\\s*kj','i'));if(m)out.kcal=Math.round(parseFloat(m[1])/4.184)}
+  out.protein=find(/(protein|بروتين)/i);
+  out.carbs=find(/(total carbohydrate|carbohydrates?|carbs|كربوهيدرات|الكربوهيدرات|نشويات)/i,/(of which|منها)/i);
+  out.fat=find(/(total fat|fat|دهون|الدهون)/i,/(saturated|trans|مشبعة|المشبعة|متحولة|المتحولة|from fat|من الدهون)/i);
+  out.sugar=find(/(sugars?|سكريات|السكريات|سكر)/i,/(added|مضاف)/i);
+  // أساس القيم: لكل 100 أو لكل حصة
+  out.per100=/(per|لكل|في)\s*100\s*(g|ml|gr|غ|غم|جم|مل|غرام)|100\s*(g|ml|غ|غم|جم|مل|غرام)/i.test(t);
+  out.serving=null;
+  const sl=lines.find(L=>/(serving size|serving|حجم الحصة|الحصة|حصة)/i.test(L)&&!/(per container|servings|عدد الحصص)/i.test(L));
+  if(sl){const all=[...sl.matchAll(/(\d{1,4}(?:\.\d)?)\s*(g|ml|gr|غ|غم|جم|مل|غرام)(?![a-z])/gi)];if(all.length)out.serving=parseFloat(all[all.length-1][1]);
+    else{const pm=sl.match(/\((\d{2,4})\)/);if(pm)out.serving=parseFloat(/9$/.test(pm[1])?pm[1].slice(0,-1):pm[1])}}
+  out.found=['kcal','protein','carbs','fat','sugar'].filter(k=>out[k]!=null).length;
+  return out;
+}
+async function freeRead(file,id){
+  if(!navigator.onLine&&!ocrWorker&&!window.Tesseract)throw {message:'أول قراءة تحتاج نت حتى أحمّل القارئ. بعدها يشتغل حتى بدون نت.'};
+  let text='';
+  try{const w=await getWorker();const {data}=await w.recognize(await prep(file));text=data.text||''}
+  catch(e){if(e&&!(e instanceof Error)&&e.message)throw e;throw {message:'ما كدرت أقرا الصورة. جرّب صورة أوضح بضوه أحسن.'}}
+  if(id!==readId)return;
+  const v=parseLabel(text);
+  $('busy').hidden=true;$('busy2').hidden=true;$('shoot').classList.remove('busy');
+  $('out').hidden=false;$('pname').textContent='ملصق القيم الغذائية';$('src').textContent='مقروء على جهازك';$('conf').textContent='';
+  $('oName').value='';$('oBasis').value=v.per100||!v.serving?'100':'srv';$('oSrv').value=v.serving||'';
+  for(const k of ['kcal','protein','carbs','fat','sugar'])$('o'+k[0].toUpperCase()+k.slice(1)).value=v[k]??'';
+  $('oSrvF').hidden=$('oBasis').value!=='srv';
+  $('ocrRaw').textContent=text.trim()||'ما طلع نص واضح.';
+  $('ocrMsg').textContent=v.kcal==null?'ما كدرت أطلّع السعرات من الصورة زين. اكتب الأرقام من الملصق بنفسك، أو صوّر مرة لخ وقرّب الكاميرا.':'قريت هاي الأرقام من الملصق. قارنها ويا الملصق وصحّح أي رقم غلط قبل المتابعة.';
+  $('ocrForm').hidden=false;
+}
+$('oBasis').addEventListener('change',()=>{$('oSrvF').hidden=$('oBasis').value!=='srv'});
+$('oOk').addEventListener('click',()=>{
+  const kcal=num($('oKcal').value);if(!(kcal>0)){$('oKcal').focus();return}
+  const srv=num($('oSrv').value),byServing=$('oBasis').value==='srv';
+  if(byServing&&!(srv>0)){$('oSrv').focus();return}
+  const f=byServing?100/srv:1,g=k=>num($('o'+k).value)*f;
+  cur={name:$('oName').value.trim()||'منتج من ملصق',src:'device',conf:'',notes:'',serving:byServing?srv:null,pkg:null,
+    p:{kcal:kcal*f,protein:g('Protein'),carbs:g('Carbs'),fat:g('Fat'),sugar:g('Sugar')}};
+  $('ocrForm').hidden=true;show();
+});
+
 function show(){
   if($('res').hidden)openSheet();
   $('out').hidden=false;$('detail').hidden=false;
   $('pname').textContent=cur.name;
-  $('src').textContent=cur.src==='label'?'مقروء من الملصق':'تقدير';
+  $('src').textContent=cur.src==='label'?'مقروء من الملصق':cur.src==='device'?'مقروء على جهازك':'تقدير';
   $('conf').textContent={high:'ثقة عالية',medium:'ثقة متوسطة',low:'ثقة منخفضة'}[cur.conf]||'';
   $('grams').value=cur.serving||cur.pkg||100;
   const b=$('srvBtn');
@@ -513,7 +620,7 @@ route();
 // ===== القراءة خارج Claude (مثل GitHub Pages): مفتاح المستخدم محفوظ على جهازه فقط =====
 let apiKey=load('cr-key','');
 function renderKey(){$('keyCard').hidden=!!sample;$('bcLink').hidden=!!sample;$('keyDel').hidden=!apiKey;$('keyIn').value='';
-  $('keyIn').placeholder=apiKey?'المفتاح محفوظ على هذا الجهاز':'sk-ant-...';$('keyNudge').hidden=!!sample||!!apiKey}
+  $('keyIn').placeholder=apiKey?'المفتاح محفوظ على هذا الجهاز':'sk-ant-...';$('keyNudge').hidden=!!sample}
 $('keySave').addEventListener('click',()=>{const k=$('keyIn').value.trim();if(!k.startsWith('sk-ant-'))return;apiKey=k;save('cr-key',k);renderKey();toast('انحفظ المفتاح')});
 $('keyDel').addEventListener('click',()=>{apiKey='';try{localStorage.removeItem('cr-key')}catch{};renderKey()});
 const b64=blob=>new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.onerror=no;fr.readAsDataURL(blob)});
