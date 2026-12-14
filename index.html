@@ -233,6 +233,13 @@ details[open] summary .ico{transform:rotate(180deg)}
         <button type="button" id="keyDel" class="ghost danger" hidden style="margin-top:var(--s2)"><svg class="ico"><use href="#i-trash"/></svg>احذف المفتاح من هذا الجهاز</button>
       </section>
 
+      <section class="card" id="usdaCard" hidden aria-labelledby="hUsda">
+        <div class="card-h"><span class="badge"><svg class="ico"><use href="#i-bar"/></svg></span><h2 id="hUsda">باركود أكثر (اختياري)</h2></div>
+        <p class="mut">إذا المنتج ما موجود بـ Open Food Facts، نجرّب قاعدة USDA الأمريكية المجانية. تشتغل بدون مفتاح بس بحد قليل (50 بحث باليوم). إذا تريد حد أكبر، سوّي مفتاح مجاني من api.data.gov/signup وحطه هنا.</p>
+        <div class="row" style="margin-top:var(--s4)"><input type="password" id="usdaIn" dir="ltr" autocomplete="off" placeholder="مفتاح data.gov" aria-label="مفتاح USDA من data.gov"><button type="button" id="usdaSave" class="primary">احفظ</button></div>
+        <button type="button" id="usdaDel" class="ghost danger" hidden style="margin-top:var(--s2)"><svg class="ico"><use href="#i-trash"/></svg>احذف المفتاح من هذا الجهاز</button>
+      </section>
+
       <section class="card" aria-labelledby="hGoal">
         <div class="card-h"><span class="badge"><svg class="ico"><use href="#i-target"/></svg></span><h2 id="hGoal">هدفك اليومي</h2></div>
         <div class="row"><input type="number" id="goal" inputmode="numeric" min="500" step="50" aria-label="الهدف اليومي بالسعرات"><button id="saveGoal" type="button" class="primary">حفظ الهدف</button></div>
@@ -623,6 +630,11 @@ function renderKey(){$('keyCard').hidden=!!sample;$('bcLink').hidden=!!sample;$(
   $('keyIn').placeholder=apiKey?'المفتاح محفوظ على هذا الجهاز':'sk-ant-...';$('keyNudge').hidden=!!sample}
 $('keySave').addEventListener('click',()=>{const k=$('keyIn').value.trim();if(!k.startsWith('sk-ant-'))return;apiKey=k;save('cr-key',k);renderKey();toast('انحفظ المفتاح')});
 $('keyDel').addEventListener('click',()=>{apiKey='';try{localStorage.removeItem('cr-key')}catch{};renderKey()});
+// مفتاح USDA (data.gov) المجاني للبحث الاحتياطي بالباركود
+let usdaKey=load('cr-usda','');
+function renderUsda(){$('usdaCard').hidden=!!sample;$('usdaDel').hidden=!usdaKey;$('usdaIn').value='';$('usdaIn').placeholder=usdaKey?'المفتاح محفوظ على هذا الجهاز':'مفتاح data.gov'}
+$('usdaSave').addEventListener('click',()=>{const k=$('usdaIn').value.trim();if(!/^[A-Za-z0-9]{20,64}$/.test(k)){$('usdaIn').focus();return}usdaKey=k;save('cr-usda',k);renderUsda();toast('انحفظ المفتاح')});
+$('usdaDel').addEventListener('click',()=>{usdaKey='';try{localStorage.removeItem('cr-usda')}catch{};renderUsda()});
 const b64=blob=>new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.onerror=no;fr.readAsDataURL(blob)});
 async function direct(blob){
   const {default:Anthropic}=await import('./anthropic-sdk.js');
@@ -643,8 +655,8 @@ async function direct(blob){
   const m=t.match(/\{[\s\S]*\}/);if(!m)throw {message:'ما فهمت الرد. جرّب صورة أوضح.'};
   return JSON.parse(m[0]);
 }
-renderKey();
-(async()=>{try{const s=await window.claude?.use?.('sample');const lim=s&&await s.limits();if(s&&lim?.images)sample=s}catch{}renderKey()})();
+renderKey();renderUsda();
+(async()=>{try{const s=await window.claude?.use?.('sample');const lim=s&&await s.limits();if(s&&lim?.images)sample=s}catch{}renderKey();renderUsda()})();
 // ===== PWA: يشتغل بدون نت عند فتحه من الموقع (ما يشتغل داخل Claude) =====
 try{if('serviceWorker' in navigator&&/^https:|^http:\/\/localhost/.test(location.href))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}catch{}
 }

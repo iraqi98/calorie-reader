@@ -43,6 +43,13 @@
 #start.on .go{display:none}
 #start.on .stop{display:block}
 .note{margin-top:var(--s6);text-align:center}
+.foods h2{font-size:var(--fs-lg)}
+.foods input{margin-top:var(--s3)}
+#fRes{list-style:none;margin:var(--s3) 0 0;padding:0;display:grid;gap:var(--s2)}
+#fRes button{width:100%;justify-content:space-between;text-align:start;font-weight:500}
+#fRes .mut{font-size:var(--fs-sm);white-space:nowrap}
+#fNone{margin-top:var(--s3)}
+#srcNote{margin-top:var(--s3);font-size:var(--fs-sm)}
 </style>
 </head>
 <body>
@@ -72,7 +79,15 @@
 
   <p id="msg" role="status"></p>
 
-  <p class="mut note">البيانات من قاعدة Open Food Facts المفتوحة.</p>
+  <section class="card foods" aria-labelledby="hFoods" style="margin-top:var(--s4)">
+    <div class="card-h"><span class="badge"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg></span><h2 id="hFoods">أكلات بدون باركود</h2></div>
+    <p class="mut">اكتب اسم الأكلة، مثل مجبوس أو فلافل أو تمن.</p>
+    <input id="fq" type="search" autocomplete="off" placeholder="دوّر على أكلة" aria-label="اسم الأكلة" aria-controls="fRes">
+    <ul id="fRes"></ul>
+    <p class="mut" id="fNone" hidden>ماكو أكلة بهذا الاسم عندنا بعد. جرّب اسم ثاني، أو صوّر الملصق من الصفحة الرئيسية.</p>
+  </section>
+
+  <p class="mut note">الباركود من Open Food Facts، وإذا ما لكيناه نجرّب قاعدة USDA الأمريكية. الأكلات الشعبية من جداول البحرين الغذائية وقيم عامة، وكلها تقريبية.</p>
 </div>
 
 <div class="scrim" id="scrim"></div>
@@ -87,6 +102,7 @@
   <input id="g" type="number" inputmode="decimal" value="100" style="margin-top:var(--s2)">
   <div class="kbox"><span class="num" id="kc">0</span><span class="mut">سعرة لهذه الكمية</span></div>
   <div class="macs" id="mac"></div>
+  <p class="mut" id="srcNote"></p>
   <button class="primary wide" id="add" type="button" style="margin-top:var(--s4)"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>أضف إلى سجل اليوم</button>
 </section>
 
@@ -98,6 +114,7 @@
   </div>
 </nav>
 
+<script src="foods.js"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" integrity="sha384-c9d8RFSL+u3exBOJ4Yp3HUJXS4znl9f+z66d1y54ig+ea249SpqR+w1wyvXz/lk+" crossorigin="anonymous"></script>
 <script>
 {
@@ -115,32 +132,82 @@ $('resClose').addEventListener('click',closeSheet);
 $('scrim').addEventListener('click',closeSheet);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('res').hidden)closeSheet()});
 let lookId=0;
+const macs=(pr,cb,ft,sg)=>[['البروتين',pr,'--c-protein'],['الكربوهيدرات',cb,'--c-carbs'],['الدهون',ft,'--c-fat'],['السكر',sg,'--c-sugar']];
+function show(prod,{name,brand,img,grams,note}){
+  p=prod;$('name').textContent=name;$('brand').textContent=brand||'';
+  $('img').hidden=!img;if(img)$('img').src=img;else $('img').removeAttribute('src');
+  $('srcNote').textContent=note||'';
+  $('g').value=grams||100;calc();say('');openSheet();
+}
+// 1) Open Food Facts
+async function fromOFF(code){
+  const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,product_name_ar,brands,nutriments,serving_quantity,image_front_small_url`);
+  if(!r.ok)return null;const j=await r.json();
+  if(j.status!==1||!j.product)return null;
+  const q=j.product,m=q.nutriments||{};
+  const k=n(m['energy-kcal_100g'])||n(m['energy_100g'])/4.184;
+  return{prod:{k,m:macs(n(m.proteins_100g),n(m.carbohydrates_100g),n(m.fat_100g),n(m.sugars_100g))},
+    name:q.product_name_ar||q.product_name||'منتج بدون اسم',brand:(q.brands?q.brands+'، ':'')+'باركود '+code,
+    img:q.image_front_small_url,grams:n(q.serving_quantity),note:'المصدر: Open Food Facts'};
+}
+// 2) USDA FoodData Central (مجانية، والمفتاح اختياري من الإعدادات وإلا DEMO_KEY المحدود)
+async function fromUSDA(code){
+  let key='DEMO_KEY';try{key=JSON.parse(localStorage.getItem('cr-usda'))||key}catch{}
+  const r=await fetch(`https://api.nal.usda.gov/fdc/v1/foods/search?api_key=${encodeURIComponent(key)}&query=${code}&dataType=Branded&pageSize=10`);
+  if(!r.ok)return null;const j=await r.json();
+  const strip=x=>String(x||'').replace(/^0+/,'');
+  const f=(j.foods||[]).find(x=>strip(x.gtinUpc)===strip(code));
+  if(!f)return null;
+  const nu=id=>{const x=(f.foodNutrients||[]).find(y=>String(y.nutrientNumber)===id);return x?n(x.value):0};
+  // قيم المنتجات التجارية في USDA مكتوبة لكل 100 غ أو 100 مل
+  const k=nu('208')||nu('958')||nu('957')||nu('268')/4.184;
+  if(!k)return null;
+  return{prod:{k,m:macs(nu('203'),nu('205'),nu('204'),nu('269'))},
+    name:f.description||'منتج بدون اسم',brand:(f.brandName||f.brandOwner?(f.brandName||f.brandOwner)+'، ':'')+'باركود '+code,
+    grams:f.servingSizeUnit&&/^(g|ml|grm|mlt)$/i.test(f.servingSizeUnit)?n(f.servingSize):100,note:'المصدر: USDA FoodData Central (اسم المنتج بالإنكليزي)'};
+}
 async function lookup(code){
   code=String(code).replace(/\D/g,'');if(!code)return;
   const id=++lookId;
   say('دا أدوّر على المنتج…');if(!$('res').hidden)closeSheet();
   if(!navigator.onLine){say('ماكو إنترنت هسه. البحث بالباركود يحتاج نت.',1);return}
-  try{
-    const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,product_name_ar,brands,nutriments,serving_quantity,image_front_small_url`);
-    const j=await r.json();
-    if(id!==lookId)return;
-    if(j.status!==1||!j.product)throw 0;
-    p=j.product;const m=p.nutriments||{};
-    p.k=n(m['energy-kcal_100g'])||n(m['energy_100g'])/4.184;
-    p.m=[['البروتين',n(m.proteins_100g),'--c-protein'],['الكربوهيدرات',n(m.carbohydrates_100g),'--c-carbs'],['الدهون',n(m.fat_100g),'--c-fat'],['السكر',n(m.sugars_100g),'--c-sugar']];
-    $('name').textContent=p.product_name_ar||p.product_name||'منتج بدون اسم';
-    $('brand').textContent=(p.brands?p.brands+'، ':'')+'باركود '+code;
-    $('img').hidden=!p.image_front_small_url;if(p.image_front_small_url)$('img').src=p.image_front_small_url;
-    $('g').value=n(p.serving_quantity)||100;calc();say('');openSheet();
-  }catch{if(id!==lookId)return;say('ما لكيت هذا المنتج بالقاعدة. صوّر ملصق القيم الغذائية من الصفحة الرئيسية، وأقراه لك ببلاش.',1)}
+  let hit=null;
+  try{hit=await fromOFF(code)}catch{}
+  if(id!==lookId)return;
+  if(!hit){say('ما لكيته بـ Open Food Facts، دا أجرّب USDA…');try{hit=await fromUSDA(code)}catch{}}
+  if(id!==lookId)return;
+  if(hit){show(hit.prod,hit);return}
+  say('ما لكيت هذا المنتج بالقواعد. صوّر ملصق القيم الغذائية من الصفحة الرئيسية، وأقراه لك ببلاش.',1);
 }
+// البحث بأسماء الأكلات الشعبية
+const norm=t=>String(t).replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[گك]/g,'ك').toLowerCase().trim();
+const FOODS=(window.CR_FOODS||[]).map(x=>({...x,key:norm(x.n)}));
+function foodSearch(){
+  const q=norm($('fq').value),ul=$('fRes');ul.textContent='';
+  if(!q){$('fNone').hidden=true;return}
+  const words=q.split(/\s+/);
+  const hits=FOODS.filter(x=>words.every(w=>x.key.includes(w))).sort((a,b)=>a.key.indexOf(words[0])-b.key.indexOf(words[0])).slice(0,8);
+  $('fNone').hidden=hits.length>0;
+  for(const x of hits){
+    const li=document.createElement('li'),b=document.createElement('button');b.type='button';
+    const t=document.createElement('span');t.textContent=x.n;
+    const k=document.createElement('span');k.className='mut';k.textContent=x.k+' سعرة/100 غ';
+    b.append(t,k);b.addEventListener('click',()=>pickFood(x));li.append(b);ul.append(li);
+  }
+}
+function pickFood(x){
+  ++lookId;
+  show({k:x.k,m:macs(x.p,x.c,x.f,x.su)},{name:x.n,brand:'قيم تقريبية لكل 100 غ',
+    note:x.s==='bh'?'المصدر: جداول التركيب الغذائي لمملكة البحرين. القيم تقريبية وتختلف حسب طريقة الطبخ.':'قيم عامة تقريبية، وتختلف حسب طريقة التحضير.'});
+}
+$('fq').addEventListener('input',foodSearch);
 function calc(){if(!p)return;const f=n($('g').value)/100;$('kc').textContent=Math.round(p.k*f);
-  $('mac').innerHTML=p.m.map(([a,v,c])=>`<div style="--c:var(${c})"><span>${a}</span><b>${(v*f).toFixed(1)} غ</b></div>`).join('')}
+  $('mac').innerHTML=p.m.filter(x=>x[1]!=null).map(([a,v,c])=>`<div style="--c:var(${c})"><span>${a}</span><b>${(v*f).toFixed(1)} غ</b></div>`).join('')}
 $('g').addEventListener('input',calc);
 // الإضافة لنفس سجل الصفحة الرئيسية (cr-log) وبنفس شكل البيانات
 $('add').addEventListener('click',()=>{
   if(!p)return;const g=n($('g').value);if(g<=0){$('g').focus();return}
-  const d0=new Date(),d=d0.getFullYear()+'-'+String(d0.getMonth()+1).padStart(2,'0')+'-'+String(d0.getDate()).padStart(2,'0'),f=g/100,[pr,cb,ft,sg]=p.m.map(x=>x[1]);
+  const d0=new Date(),d=d0.getFullYear()+'-'+String(d0.getMonth()+1).padStart(2,'0')+'-'+String(d0.getDate()).padStart(2,'0'),f=g/100,[pr,cb,ft,sg]=p.m.map(x=>n(x[1]));
   let logs={};try{logs=JSON.parse(localStorage.getItem('cr-log'))||{}}catch{}
   (logs[d]=logs[d]||[]).push({name:$('name').textContent,grams:g,kcal:p.k*f,protein:pr*f,carbs:cb*f,fat:ft*f,sugar:sg*f,time:d0.getHours()+':'+String(d0.getMinutes()).padStart(2,'0')});
   try{localStorage.setItem('cr-log',JSON.stringify(logs))}catch{say('ما كدرت أحفظ بالسجل على هذا المتصفح.',1);return}
