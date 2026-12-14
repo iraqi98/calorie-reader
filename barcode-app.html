@@ -4,121 +4,98 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>قارئ السعرات بالباركود</title>
-<meta name="theme-color" content="#0f5c45">
+<meta name="theme-color" content="#f2f8f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#08140f" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Tajawal:wght@500;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ds.css">
 <style>
-/* ===== نظام التصميم: نفس متغيرات index.html ===== */
-:root{
-  color-scheme:light dark;
-  --bg:light-dark(#f2faf6,#0b1713);
-  --surface:light-dark(#ffffff,#12221c);
-  --surface-2:light-dark(#e3f5ec,#183129);
-  --ink:light-dark(#0f2a21,#e6f4ee);
-  --mut:light-dark(#557066,#93b3a7);
-  --line:light-dark(#d4ebe0,#234035);
-  --brand:light-dark(#0f5c45,#5fd6a8);
-  --mint:light-dark(#1fa37a,#3cc495);
-  --mint-soft:light-dark(#bdefd9,#1d4a3b);
-  --on-brand:light-dark(#ffffff,#06241a);
-  --alert:light-dark(#e0445a,#ff7487);
-  --alert-soft:light-dark(#fde8eb,#3a1a20);
-  --c-protein:light-dark(#1fa37a,#4fd3a4);
-  --c-carbs:light-dark(#e3a21a,#f2bf4c);
-  --c-fat:light-dark(#7a6ff0,#a49cff);
-  --c-sugar:light-dark(#e0445a,#ff7487);
-  --f-body:"IBM Plex Sans Arabic",Tajawal,Tahoma,system-ui,sans-serif;
-  --f-display:Tajawal,"IBM Plex Sans Arabic",Tahoma,sans-serif;
-  --fs-sm:14px;--fs-md:16px;--fs-lg:20px;--fs-xl:26px;--fs-hero:clamp(44px,13vw,56px);
-  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;
-  --r-sm:12px;--r-md:20px;--r-lg:28px;--r-pill:999px;
-  --shadow:0 1px 2px light-dark(#0f2a2110,#0006),0 10px 30px -14px light-dark(#0f5c4540,#0009);
-  --ease:cubic-bezier(.2,.7,.2,1);--t:.35s;
-  --tap:48px;
-}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs-md)/1.65 var(--f-body);overflow-x:clip}
-.wrap{max-width:560px;margin:0 auto;padding-inline:max(var(--s4),env(safe-area-inset-left,0px));padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
-h1,h2{font-family:var(--f-display);font-weight:800;margin:0}
-h1{font-size:clamp(30px,8vw,40px);line-height:1.05}
-h2{font-size:var(--fs-lg);line-height:1.3}
-p{margin:0}
-.mut{color:var(--mut);font-size:var(--fs-sm)}
-header{padding-block:var(--s5) var(--s3)}
-header .mut{margin-top:var(--s1);font-size:var(--fs-md)}
-
-button,input{font:inherit;font-size:var(--fs-md);min-height:var(--tap)}
-button{border:0;border-radius:var(--r-pill);font-weight:500;padding:var(--s2) var(--s5);cursor:pointer;background:var(--surface-2);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);transition:transform .15s,background var(--t)}
-button:active{transform:scale(.97)}
-button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
-input{width:100%;border:2px solid var(--line);border-radius:var(--r-sm);padding:var(--s2) var(--s3);background:var(--bg);color:var(--ink)}
-.primary{background:var(--brand);color:var(--on-brand);font-weight:700}
-.row{display:flex;gap:var(--s2);margin-top:var(--s3)}.row>input{flex:1}
-.card{background:var(--surface);border-radius:var(--r-md);padding:var(--s4);box-shadow:var(--shadow);margin-top:var(--s4)}
-.in{animation:in var(--t) var(--ease) both}
-@keyframes in{from{opacity:0;transform:translateY(10px)}}
-
+/* ===== خاص بصفحة الباركود (الرموز كلها من ds.css) ===== */
 .scan{text-align:center}
-.scan svg{width:64px;height:64px;color:var(--mint)}
-#reader{border-radius:var(--r-sm);overflow:hidden}
-#reader:not(:empty){margin-top:var(--s3)}
-
-.prod{display:flex;gap:var(--s4);align-items:center}
-#img{width:84px;height:84px;object-fit:contain;border-radius:var(--r-sm);background:#fff;flex:none}
-.qty{display:block;margin-top:var(--s4);font-weight:500}
-.kbox{display:flex;align-items:baseline;gap:var(--s2);margin-top:var(--s4);padding:var(--s4);border-radius:var(--r-sm);background:var(--surface-2)}
-#kc{font-family:var(--f-display);font-weight:800;font-size:var(--fs-hero);line-height:1;color:var(--brand)}
-.mac{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2);margin-top:var(--s2)}
-.mac div{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:var(--s2);padding:var(--s2) var(--s3);border-radius:var(--r-sm);background:var(--bg)}
-.mac div::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
-.mac b{grid-column:2;font-family:var(--f-display);font-size:var(--fs-lg);line-height:1.2}
-.mac span{color:var(--mut);font-size:var(--fs-sm)}
-
+.frame{position:relative;width:min(240px,64vw);aspect-ratio:16/10;margin:var(--s2) auto var(--s4);border-radius:var(--r-md);background:var(--surface-2);display:grid;place-items:center;color:var(--brand);overflow:hidden}
+.frame>.ico{width:72px;height:72px;stroke-width:1.5;opacity:.55}
+.frame .c{position:absolute;width:28px;height:28px;border:3px solid var(--brand)}
+.frame .c:nth-of-type(1){top:8px;right:8px;border-width:3px 3px 0 0;border-radius:0 10px 0 0}
+.frame .c:nth-of-type(2){top:8px;left:8px;border-width:3px 0 0 3px;border-radius:10px 0 0 0}
+.frame .c:nth-of-type(3){bottom:8px;right:8px;border-width:0 3px 3px 0;border-radius:0 0 10px 0}
+.frame .c:nth-of-type(4){bottom:8px;left:8px;border-width:0 0 3px 3px;border-radius:0 0 0 10px}
+.frame .laser{position:absolute;inset-inline:14%;top:18%;height:3px;border-radius:3px;background:var(--accent);box-shadow:0 0 12px var(--accent);animation:laser 2.2s ease-in-out infinite alternate}
+@keyframes laser{to{top:calc(82% - 3px)}}
+#reader{border-radius:var(--r-md);overflow:hidden}
+#reader:not(:empty){margin-bottom:var(--s4)}
+.or{display:flex;align-items:center;gap:var(--s3);margin-block:var(--s2) var(--s3);color:var(--mut);font-size:var(--fs-sm)}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+#code{direction:ltr;text-align:right}
 #msg:empty{display:none}
-#msg{margin-top:var(--s4);padding:var(--s3) var(--s4);border-radius:var(--r-sm);background:var(--surface-2);color:var(--brand);font-weight:500}
-#msg.bad{background:var(--alert-soft);color:var(--alert)}
+#msg{display:flex;align-items:center;gap:var(--s2);margin-top:var(--s4);padding:var(--s3) var(--s4);border-radius:var(--r-md);background:var(--surface-2);color:var(--brand);font-weight:600}
+#msg.bad{background:var(--accent-soft);color:var(--accent-ink)}
+#msg .ico{width:20px;height:20px}
+#img{object-fit:contain;background:#fff}
+.tabbar .in{grid-template-columns:minmax(0,1fr) 88px minmax(0,1fr)}
+#start .stop{display:none}
+#start.on .go{display:none}
+#start.on .stop{display:block}
 .note{margin-top:var(--s6);text-align:center}
-
-.dock{position:fixed;inset-inline:0;bottom:0;padding:var(--s4) var(--s4) calc(var(--s4) + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;background:linear-gradient(transparent,var(--bg) 45%);pointer-events:none}
-.fab{pointer-events:auto;min-height:64px;padding-inline:var(--s5) var(--s6);background:var(--brand);color:var(--on-brand);font-family:var(--f-display);font-weight:800;font-size:var(--fs-lg);box-shadow:0 12px 28px -8px light-dark(#0f5c4599,#000c)}
-.fab svg{width:26px;height:26px;flex:none}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-[hidden]{display:none!important}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header><h1>قارئ السعرات بالباركود</h1><p class="mut">وجّه الكاميرا إلى باركود المنتج، أو اكتب رقمه.</p></header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-bar" viewBox="0 0 24 24"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M8 9v6M11 9v6M14 9v6M17 9v6"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.2v.3"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/></symbol>
+  </defs>
+</svg>
 
-  <section class="card scan">
+<div class="wrap">
+  <header class="top"><div class="t"><h1>الباركود</h1><p class="mut">امسح باركود المنتج أو اكتب رقمه.</p></div></header>
+
+  <section class="card scan" aria-label="مسح الباركود">
     <div id="hint">
-      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M8 18V10h8M48 10h8v8M56 46v8h-8M16 54H8v-8"/><path d="M18 22v20M24 22v20M30 22v20M36 22v20M42 22v20M47 22v20" opacity=".55"/></svg>
-      <p class="mut">اضغط «ابدأ المسح» تحت، وخلّ الباركود داخل الإطار.</p>
+      <div class="frame" aria-hidden="true"><i class="c"></i><i class="c"></i><i class="c"></i><i class="c"></i><svg class="ico"><use href="#i-bar"/></svg><i class="laser"></i></div>
+      <p class="mut">دوس زر المسح جوّه، وخلّي الباركود داخل الإطار.</p>
     </div>
     <div id="reader"></div>
-    <div class="row"><input id="code" inputmode="numeric" placeholder="أو اكتب رقم الباركود" aria-label="رقم الباركود"><button id="go" class="primary">بحث</button></div>
+    <div class="or">أو</div>
+    <div class="row"><input id="code" inputmode="numeric" autocomplete="off" placeholder="اكتب رقم الباركود" aria-label="رقم الباركود"><button id="go" class="primary" style="flex:0 0 auto"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>بحث</button></div>
   </section>
 
   <p id="msg" role="status"></p>
 
-  <section class="card in" id="res" hidden>
-    <div class="prod">
-      <img id="img" alt="">
-      <div><h2 id="name"></h2><p class="mut" id="brand"></p></div>
-    </div>
-    <label class="qty" for="g">الكمية <span class="mut">(غرام أو مل)</span></label>
-    <input id="g" type="number" inputmode="decimal" value="100" style="margin-top:var(--s2)">
-    <div class="kbox"><span id="kc">0</span><span class="mut">سعرة لهذه الكمية</span></div>
-    <div class="mac" id="mac"></div>
-  </section>
-
   <p class="mut note">البيانات من قاعدة Open Food Facts المفتوحة.</p>
 </div>
 
-<div class="dock"><button class="fab" id="start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M8 9v6M11 9v6M14 9v6M17 9v6"/></svg><span id="startTxt">ابدأ المسح</span></button></div>
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="res" hidden role="dialog" aria-modal="true" aria-labelledby="name">
+  <span class="grab" aria-hidden="true"></span>
+  <div class="sheet-h"><button type="button" class="ghost icon-btn" id="resClose" aria-label="سكّر بطاقة المنتج"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="prod">
+    <img id="img" alt="">
+    <div style="flex:1"><h2 id="name" style="font-size:var(--fs-xl)"></h2><p class="mut" id="brand" style="margin-top:var(--s1)"></p></div>
+  </div>
+  <label class="qty" for="g">الكمية <span class="mut">(غرام أو مل)</span></label>
+  <input id="g" type="number" inputmode="decimal" value="100" style="margin-top:var(--s2)">
+  <div class="kbox"><span class="num" id="kc">0</span><span class="mut">سعرة لهذه الكمية</span></div>
+  <div class="macs" id="mac"></div>
+</section>
+
+<nav class="tabbar" aria-label="التنقّل">
+  <div class="in">
+    <a class="tab" href="index.html"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg>اليوم</a>
+    <button type="button" class="fab" id="start"><svg class="ico go" aria-hidden="true"><use href="#i-bar"/></svg><svg class="ico stop" aria-hidden="true"><use href="#i-x"/></svg><span class="sr" id="startTxt">ابدأ المسح</span></button>
+    <a class="tab" href="barcode-app.html" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#i-bar"/></svg>الباركود</a>
+  </div>
+</nav>
 
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" integrity="sha384-c9d8RFSL+u3exBOJ4Yp3HUJXS4znl9f+z66d1y54ig+ea249SpqR+w1wyvXz/lk+" crossorigin="anonymous"></script>
 <script>
@@ -126,14 +103,26 @@ input{width:100%;border:2px solid var(--line);border-radius:var(--r-sm);padding:
 const $=id=>document.getElementById(id);
 let p=null,scanner=null;
 const n=x=>{const v=parseFloat(x);return isFinite(v)?v:0};
-const say=(t,bad)=>{$('msg').textContent=t;$('msg').classList.toggle('bad',!!bad)};
-const label=t=>{$('startTxt').textContent=t};
+const ic=k=>`<svg class="ico" aria-hidden="true"><use href="#i-${k}"/></svg>`;
+const say=(t,bad)=>{const m=$('msg');m.classList.toggle('bad',!!bad);if(!t){m.textContent='';return}m.innerHTML=ic(bad?'alert':'dots')+'<span></span>';m.lastChild.textContent=t};
+const label=t=>{$('startTxt').textContent=t;$('start').title=t;$('start').classList.toggle('on',!!scanner)};
+let lastFocus=null;
+const behind=[document.querySelector('.wrap'),document.querySelector('.tabbar')];
+const openSheet=()=>{if($('res').hidden)lastFocus=document.activeElement;$('res').hidden=false;document.body.classList.add('sheet-open');behind.forEach(e=>e.inert=true);$('resClose').focus({preventScroll:true})};
+const closeSheet=()=>{$('res').hidden=true;document.body.classList.remove('sheet-open');behind.forEach(e=>e.inert=false);(lastFocus&&lastFocus!==document.body?lastFocus:$('start')).focus?.({preventScroll:true})};
+$('resClose').addEventListener('click',closeSheet);
+$('scrim').addEventListener('click',closeSheet);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('res').hidden)closeSheet()});
+let lookId=0;
 async function lookup(code){
   code=String(code).replace(/\D/g,'');if(!code)return;
-  say('أبحث عن المنتج…');$('res').hidden=true;
+  const id=++lookId;
+  say('دا أدوّر على المنتج…');if(!$('res').hidden)closeSheet();
+  if(!navigator.onLine){say('ماكو إنترنت هسه. البحث بالباركود يحتاج نت.',1);return}
   try{
     const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,product_name_ar,brands,nutriments,serving_quantity,image_front_small_url`);
     const j=await r.json();
+    if(id!==lookId)return;
     if(j.status!==1||!j.product)throw 0;
     p=j.product;const m=p.nutriments||{};
     p.k=n(m['energy-kcal_100g'])||n(m['energy_100g'])/4.184;
@@ -141,8 +130,8 @@ async function lookup(code){
     $('name').textContent=p.product_name_ar||p.product_name||'منتج بدون اسم';
     $('brand').textContent=(p.brands?p.brands+'، ':'')+'باركود '+code;
     $('img').hidden=!p.image_front_small_url;if(p.image_front_small_url)$('img').src=p.image_front_small_url;
-    $('g').value=n(p.serving_quantity)||100;calc();$('res').hidden=false;say('');
-  }catch{say('ما لقيت هذا المنتج في القاعدة. جرّب تصوير الملصق في التطبيق الرئيسي.',1)}
+    $('g').value=n(p.serving_quantity)||100;calc();say('');openSheet();
+  }catch{if(id!==lookId)return;say('ما لكيت هذا المنتج بالقاعدة. جرّب تصوّر الملصق بالتطبيق الرئيسي.',1)}
 }
 function calc(){if(!p)return;const f=n($('g').value)/100;$('kc').textContent=Math.round(p.k*f);
   $('mac').innerHTML=p.m.map(([a,v,c])=>`<div style="--c:var(${c})"><span>${a}</span><b>${(v*f).toFixed(1)} غ</b></div>`).join('')}
@@ -150,13 +139,15 @@ $('g').addEventListener('input',calc);
 $('go').addEventListener('click',()=>lookup($('code').value));
 $('code').addEventListener('keydown',e=>{if(e.key==='Enter')lookup($('code').value)});
 $('start').addEventListener('click',async()=>{
-  if(!window.Html5Qrcode){say('ما قدرت أحمّل قارئ الباركود. تأكد من الاتصال وحدّث الصفحة.',1);return}
+  if(!window.Html5Qrcode){say('ما كدرت أحمّل قارئ الباركود. تأكد من النت وحدّث الصفحة.',1);return}
   if(scanner){await scanner.stop().catch(()=>{});scanner=null;label('ابدأ المسح');$('hint').hidden=false;return}
-  scanner=new Html5Qrcode('reader');label('إيقاف المسح');$('hint').hidden=true;
+  scanner=new Html5Qrcode('reader');label('إيقاف المسح');$('hint').hidden=true;say('');
   scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:280,height:140}},async t=>{
     await scanner.stop().catch(()=>{});scanner=null;label('امسح منتجًا آخر');$('hint').hidden=false;$('code').value=t;lookup(t)
-  }).catch(()=>{say('ما سُمح باستخدام الكاميرا. افتح الصفحة عبر https وامنح الإذن.',1);scanner=null;label('ابدأ المسح');$('hint').hidden=false});
+  }).catch(()=>{say('ما انسمح باستخدام الكاميرا. افتح الصفحة عبر https وانطي الإذن.',1);scanner=null;label('ابدأ المسح');$('hint').hidden=false});
 });
+label('ابدأ المسح');
+try{if('serviceWorker' in navigator&&/^https:|^http:\/\/localhost/.test(location.href))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}catch{}
 }
 </script>
 </body>

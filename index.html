@@ -4,284 +4,293 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>قارئ السعرات</title>
-<meta name="claude:search" content="تطبيق عربي لقراءة السعرات الحرارية من صورة ملصق القيم الغذائية أو صورة المنتج بكاميرا الهاتف. يلتقط المستخدم صورة فيقرأ الذكاء الاصطناعي السعرات والبروتين والكربوهيدرات والدهون والسكر، ثم يحدد الكمية ويضيفها إلى سجل اليوم. تعرض الشاشة الرئيسية دائرة تقدّم للسعرات وأكواب الماء، وفيها وجبات مفضّلة تُضاف بضغطة، وسجل وزن برسم بياني، وحاسبة للهدف اليومي من الوزن والطول والعمر والنشاط بألوان نعناعية. يشبه تطبيقات عدّ السعرات مثل يوميات الطعام.">
+<meta name="claude:search" content="تطبيق عربي لقراءة السعرات الحرارية من صورة ملصق القيم الغذائية أو صورة المنتج بكاميرا الهاتف. يلتقط المستخدم صورة فيقرأ الذكاء الاصطناعي السعرات والبروتين والكربوهيدرات والدهون والسكر في بطاقة منتج، ثم يحدد الكمية ويضيفها إلى سجل اليوم. تعرض الشاشة الرئيسية دائرة سعرات كبيرة وبطاقة الماء وبطاقة الوزن برسم بياني والوجبات المفضّلة وسجل اليوم، مع شريط تنقّل سفلي وزر كاميرا عائم وإعدادات لحاسبة الهدف، بألوان خضراء نعناعية. يشبه تطبيقات عدّ السعرات مثل يوميات الطعام.">
+<meta name="theme-color" content="#f2f8f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#08140f" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="السعرات">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Tajawal:wght@500;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ds.css">
 <style>
-/* ===== نظام التصميم: كل الألوان والمسافات والخطوط هنا ===== */
-:root{
-  color-scheme:light dark;
-  /* الألوان */
-  --bg:light-dark(#f2faf6,#0b1713);
-  --surface:light-dark(#ffffff,#12221c);
-  --surface-2:light-dark(#e3f5ec,#183129);
-  --ink:light-dark(#0f2a21,#e6f4ee);
-  --mut:light-dark(#557066,#93b3a7);
-  --line:light-dark(#d4ebe0,#234035);
-  --brand:light-dark(#0f5c45,#5fd6a8);
-  --mint:light-dark(#1fa37a,#3cc495);
-  --mint-soft:light-dark(#bdefd9,#1d4a3b);
-  --on-brand:light-dark(#ffffff,#06241a);
-  --alert:light-dark(#e0445a,#ff7487);
-  --alert-soft:light-dark(#fde8eb,#3a1a20);
-  --water:light-dark(#2b86d6,#6db4f2);
-  --c-protein:light-dark(#1fa37a,#4fd3a4);
-  --c-carbs:light-dark(#e3a21a,#f2bf4c);
-  --c-fat:light-dark(#7a6ff0,#a49cff);
-  --c-sugar:light-dark(#e0445a,#ff7487);
-  /* الخطوط */
-  --f-body:"IBM Plex Sans Arabic",Tajawal,Tahoma,system-ui,sans-serif;
-  --f-display:Tajawal,"IBM Plex Sans Arabic",Tahoma,sans-serif;
-  --fs-sm:14px;--fs-md:16px;--fs-lg:20px;--fs-xl:26px;--fs-hero:clamp(44px,13vw,56px);
-  /* المسافات */
-  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;
-  /* الحواف والظلال والحركة */
-  --r-sm:12px;--r-md:20px;--r-lg:28px;--r-pill:999px;
-  --shadow:0 1px 2px light-dark(#0f2a2110,#0006),0 10px 30px -14px light-dark(#0f5c4540,#0009);
-  --ease:cubic-bezier(.2,.7,.2,1);--t:.35s;
-  --tap:48px;
-}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* ===== خاص بالصفحة الرئيسية (الرموز كلها من ds.css) ===== */
+.view{display:grid;gap:var(--s4)}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3);margin:var(--s3) var(--s1) calc(-1 * var(--s1))}
 
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs-md)/1.65 var(--f-body);overflow-x:clip}
-.wrap{max-width:560px;margin:0 auto;padding-inline:max(var(--s4),env(safe-area-inset-left,0px));padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
-h1,h2,.num{font-family:var(--f-display);font-weight:800}
-h1{font-size:clamp(32px,8vw,40px);line-height:1.05;margin:0}
-h2{font-size:var(--fs-lg);line-height:1.3;margin:0}
-p{margin:0}
-.mut{color:var(--mut);font-size:var(--fs-sm)}
-
-/* أزرار وحقول */
-button,.btn{font:inherit;font-weight:500;border:0;border-radius:var(--r-pill);min-height:var(--tap);padding:var(--s2) var(--s5);cursor:pointer;background:var(--surface-2);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);text-align:center;transition:transform .15s,background var(--t)}
-button:active,.btn:active{transform:scale(.97)}
-button:focus-visible,input:focus-visible,.btn:focus-within{outline:3px solid var(--mint);outline-offset:3px}
-.primary{background:var(--brand);color:var(--on-brand);font-weight:700}
-input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
-input[type=number]{font:inherit;font-size:var(--fs-md);width:100%;min-height:var(--tap);border:2px solid var(--line);border-radius:var(--r-sm);padding:var(--s2) var(--s3);background:var(--bg);color:var(--ink)}
-.row{display:flex;gap:var(--s2);flex-wrap:wrap;margin-top:var(--s3)}
-.row>*{flex:1 1 140px}
-.card{background:var(--surface);border-radius:var(--r-md);padding:var(--s4);box-shadow:var(--shadow)}
-.in{animation:in var(--t) var(--ease) both}
-@keyframes in{from{opacity:0;transform:translateY(10px)}}
-
-/* الرأس */
-header{padding-block:var(--s5) var(--s3)}
-header .mut{margin-top:var(--s1);font-size:var(--fs-md)}
-
-/* الدائرة */
-.hero{margin-top:var(--s4);padding:var(--s5) var(--s4)}
-.ring{position:relative;width:min(240px,70vw);aspect-ratio:1;margin:0 auto}
-.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring circle{fill:none;stroke-width:16}
+/* دائرة السعرات */
+.hero{position:relative;overflow:hidden;padding:var(--s6) var(--s4) var(--s5);text-align:center;
+  background:radial-gradient(90% 70% at 50% 0%,var(--mint-soft),transparent 70%),var(--surface)}
+.ring{position:relative;width:min(260px,72vw);aspect-ratio:1;margin:0 auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.ring circle{fill:none;stroke-width:18}
 .ring .track{stroke:var(--surface-2)}
-#arc{stroke:var(--mint);stroke-linecap:round;transition:stroke-dashoffset .8s var(--ease),stroke var(--t)}
-.over #arc{stroke:var(--alert)}
-.ring .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
-#eaten{font-family:var(--f-display);font-weight:800;font-size:var(--fs-hero);line-height:1}
-#left{display:inline-block;margin:var(--s3) auto 0;padding:var(--s1) var(--s3);border-radius:var(--r-pill);background:var(--surface-2);font-weight:500;font-size:var(--fs-sm)}
-.over #left{background:var(--alert-soft);color:var(--alert)}
-.hero .center{text-align:center}
+#arc{stroke:url(#ringG);stroke-linecap:round;transition:stroke-dashoffset var(--d-ring) var(--ease);filter:drop-shadow(0 4px 10px light-dark(rgb(11 107 79 / .25),rgb(0 0 0 / .5)))}
+.over #arc{stroke:var(--accent)}
+.ring .mid{position:absolute;inset:0;display:grid;place-content:center;gap:var(--s1)}
+#eaten{font-family:var(--f-display);font-weight:800;font-size:var(--fs-hero);line-height:1;font-variant-numeric:tabular-nums}
+#left{margin-top:var(--s4);font-size:var(--fs-sm);padding:var(--s1) var(--s4)}
+.over #left{background:var(--accent-soft);color:var(--accent-ink)}
+#left .ico{width:16px;height:16px}
 
-/* أشرطة العناصر */
-.macros{display:grid;gap:var(--s3);margin-top:var(--s5)}
-.mrow{display:grid;grid-template-columns:auto 1fr;gap:var(--s1) var(--s3);align-items:center}
-.mrow .n{font-weight:500}
-.mrow .v{text-align:end;color:var(--mut);font-size:var(--fs-sm)}
-.mbar{grid-column:1/-1;height:10px;border-radius:var(--r-pill);background:var(--surface-2);overflow:hidden}
-.mbar i{display:block;height:100%;width:0;border-radius:inherit;background:var(--c);transition:width .8s var(--ease)}
-.mbar i.over{background:var(--alert)}
+/* تنبيه المفتاح */
+.nudge{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) var(--s4);border-radius:var(--r-md);background:var(--accent-soft);color:var(--ink);text-decoration:none;min-height:var(--tap)}
+.nudge .badge{background:var(--surface);color:var(--accent-ink)}
+.nudge>span:not(.badge){flex:1;font-weight:500}
 
-/* بطاقة النتيجة */
-#res{margin-top:var(--s5)}
-.prod{display:flex;gap:var(--s4);align-items:center}
-.prod img{width:84px;height:84px;object-fit:cover;border-radius:var(--r-sm);flex:none;background:var(--surface-2)}
-.tags{display:flex;flex-wrap:wrap;gap:var(--s1);margin-top:var(--s1)}
-.tags span{font-size:13px;padding:2px 10px;border-radius:var(--r-pill);background:var(--surface-2);color:var(--brand)}
-.tags span:empty{display:none}
-.skel{display:grid;gap:var(--s2);flex:1}
-.skel i{height:14px;border-radius:var(--r-pill);background:linear-gradient(90deg,var(--surface-2),var(--mint-soft),var(--surface-2));background-size:200% 100%;animation:sh 1.2s linear infinite}
-.skel i:nth-child(2){width:60%}
-@keyframes sh{to{background-position:-200% 0}}
-.err{margin-top:var(--s3);padding:var(--s3) var(--s4);border-radius:var(--r-sm);background:var(--alert-soft);color:var(--alert);font-weight:500}
-.qty{display:block;margin-top:var(--s4);font-weight:500}
-.kbox{display:flex;align-items:baseline;gap:var(--s2);margin-top:var(--s4);padding:var(--s4);border-radius:var(--r-sm);background:var(--surface-2)}
-#kc{font-family:var(--f-display);font-weight:800;font-size:var(--fs-hero);line-height:1;color:var(--brand)}
-#mac{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2);margin-top:var(--s2)}
-#mac div{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:var(--s2);padding:var(--s2) var(--s3);border-radius:var(--r-sm);background:var(--bg)}
-#mac div::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
-#mac b{grid-column:2;font-family:var(--f-display);font-size:var(--fs-lg);line-height:1.2}
-#mac span{color:var(--mut);font-size:var(--fs-sm)}
-#per100{margin-top:var(--s3)}
-#add{width:100%;margin-top:var(--s4);min-height:56px;font-size:var(--fs-lg)}
+/* الماء */
+.water .card-h b{color:var(--water)}
+.water .badge{background:var(--water-soft);color:var(--water)}
+.cups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s1) var(--s2);margin-block:var(--s1) var(--s3)}
+.cups button{height:64px;min-height:64px;padding:0;border-radius:var(--r-sm);background:transparent;display:grid;place-items:center}
+.cups button:hover{background:var(--surface-2)}
+.cups i{position:relative;width:38px;height:50px;border-radius:6px 6px 14px 14px;background:var(--water-soft);overflow:hidden}
+.cups i::after{content:"";position:absolute;inset:auto 0 0;height:0;background:var(--water);transition:height var(--d-3) var(--ease-spring)}
+.cups .on i::after{height:100%}
+@media(min-width:440px){.cups{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.wbtn{background:var(--water);color:var(--on-water)}
+.wbtn:hover{background:var(--water)}
 
-/* الأقسام */
-section.part{margin-top:var(--s6)}
-.part>h2{margin-bottom:var(--s3)}
-#log{list-style:none;padding:0;margin:0;display:grid;gap:var(--s2)}
-#log li{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) var(--s4)}
-#log .t{flex:1}
-#log .t b{display:block;line-height:1.4}
-#log .k{font-family:var(--f-display);font-weight:800;font-size:var(--fs-lg);color:var(--brand)}
-#log button{min-height:44px;min-width:44px;padding:0;background:transparent;color:var(--mut)}
-#log button:hover{color:var(--alert);background:var(--alert-soft)}
-#log svg{width:20px;height:20px}
-.empty{text-align:center;padding:var(--s5) var(--s4)}
-.empty svg{width:72px;height:72px;color:var(--mint)}
-.empty b{display:block;margin-top:var(--s2)}
-
-.cups{display:flex;flex-wrap:wrap;gap:var(--s2);margin-block:var(--s3) var(--s1)}
-.cups button{width:34px;height:44px;min-height:44px;padding:0;border-radius:4px 4px 10px 10px;border:2px solid var(--water);background:transparent;transition:background var(--t)}
-.cups button.on{background:var(--water)}
-.wbtn{background:var(--water);color:#fff}
-.note{margin-top:var(--s6);text-align:center}
-#log button.fav.on{color:var(--c-carbs)}
-#log button.fav:hover{color:var(--c-carbs);background:var(--surface-2)}
-#favs{display:flex;flex-wrap:wrap;gap:var(--s2)}
-#favs .chip{display:inline-flex;align-items:center;gap:var(--s2);padding:var(--s1) var(--s1) var(--s1) var(--s3);border-radius:var(--r-pill);background:var(--surface);box-shadow:var(--shadow);min-height:var(--tap)}
-#favs .chip button{min-height:40px;padding:0 var(--s3);background:var(--surface-2)}
-#favs .chip .x{min-width:40px;padding:0;background:transparent;color:var(--mut)}
-#favs .chip .x:hover{color:var(--alert)}
-input[type=password],select,input[type=text]{font:inherit;font-size:var(--fs-md);width:100%;min-height:var(--tap);border:2px solid var(--line);border-radius:var(--r-sm);padding:var(--s2) var(--s3);background:var(--bg);color:var(--ink)}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3);margin-top:var(--s3)}
-.grid2 label{display:grid;gap:var(--s1);font-size:var(--fs-sm);color:var(--mut)}
-.calcRes{margin-top:var(--s3);padding:var(--s3) var(--s4);border-radius:var(--r-sm);background:var(--surface-2)}
-.calcRes b{font-family:var(--f-display);font-size:var(--fs-xl);color:var(--brand)}
-#wChart{display:block;width:100%;height:180px;margin-top:var(--s3)}
-#wChart .ln{fill:none;stroke:var(--mint);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
-#wChart .ar{fill:var(--mint-soft);opacity:.6}
-#wChart circle{fill:var(--surface);stroke:var(--brand);stroke-width:2.5}
+/* الوزن */
+.wStat{display:flex;gap:var(--s3);flex-wrap:wrap;align-items:baseline}
+#wNow{font-family:var(--f-display);font-size:var(--fs-2xl);font-weight:800;line-height:1}
+.down{color:var(--brand);font-weight:600}.up{color:var(--accent-ink);font-weight:600}
+#wChart{direction:ltr;display:block;width:100%;height:170px;margin-top:var(--s3);overflow:visible}
+#wChart .ln{fill:none;stroke:var(--brand-2);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+#wChart .gl{stroke:var(--line);stroke-dasharray:3 5}
 #wChart text{fill:var(--mut);font-size:12px;font-family:var(--f-body)}
-#wChart .gl{stroke:var(--line);stroke-dasharray:3 4}
-.wStat{display:flex;gap:var(--s4);flex-wrap:wrap;align-items:baseline}
-.wStat b{font-family:var(--f-display);font-size:var(--fs-xl)}
-.down{color:var(--mint)}.up{color:var(--alert)}
+#wChart .pt{fill:var(--surface);stroke:var(--brand-2);stroke-width:2}
+#wChart .last{fill:var(--brand);stroke:var(--surface);stroke-width:3}
+#wChart .tag{fill:var(--brand)}#wChart .tagt{fill:var(--on-brand);font-weight:700;font-size:12px}
+.weight .row{margin-top:var(--s4)}
 
-/* زر الكاميرا العائم */
-.dock{position:fixed;inset-inline:0;bottom:0;padding:var(--s4) var(--s4) calc(var(--s4) + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;align-items:center;gap:var(--s3);background:linear-gradient(transparent,var(--bg) 45%);pointer-events:none}
-.dock>*{pointer-events:auto}
-.fab{min-height:64px;padding-inline:var(--s5) var(--s6);background:var(--brand);color:var(--on-brand);font-family:var(--f-display);font-weight:800;font-size:var(--fs-lg);box-shadow:0 12px 28px -8px light-dark(#0f5c4599,#000c)}
-.fab svg,.gal svg{width:26px;height:26px;flex:none}
-.gal{width:56px;height:56px;min-height:56px;padding:0;background:var(--surface);color:var(--brand);box-shadow:var(--shadow)}
+/* المفضّلة */
+.favs{display:flex;gap:var(--s3);overflow-x:auto;scroll-snap-type:x mandatory;padding:var(--s1) var(--s1) var(--s3);margin-inline:calc(-1 * var(--s1));scrollbar-width:none}
+.favs::-webkit-scrollbar{display:none}
+.fav-c{scroll-snap-align:start;flex:0 0 auto;width:min(200px,58vw);display:grid;gap:var(--s3);padding:var(--s4);border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--sh-2);border:1px solid light-dark(transparent,var(--line))}
+.fav-c b{display:block;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.fav-c .k{color:var(--brand)}
+.fav-c .acts{display:flex;gap:var(--s2)}
+.fav-c .acts .primary{flex:1;padding-inline:var(--s3)}
+#favEmpty{padding-block:var(--s4)}
 
-@media(min-width:900px){.wrap{max-width:960px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--s6);align-items:start}
-  header{grid-column:1/-1}.hero{grid-column:1}#res,#keyCard{grid-column:1;margin-top:var(--s4)}.side{grid-column:2;grid-row:2/span 4}.side>section:first-child{margin-top:var(--s4)}.note{grid-column:1/-1}}
-@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
-[hidden]{display:none!important}
+/* السجل */
+#log{list-style:none;padding:0;margin:0;display:grid;gap:var(--s2)}
+#log li{display:flex;align-items:center;gap:var(--s2);padding:var(--s3) var(--s3) var(--s3) var(--s2);border-radius:var(--r-md)}
+#log .t{flex:1;padding-inline-start:var(--s1)}
+#log .t b{display:block;line-height:1.35}
+#log .k{text-align:center;line-height:1.1;padding-inline:var(--s1)}
+#log .k .num{display:block;font-size:var(--fs-xl);color:var(--brand)}
+#log .k small{font-size:var(--fs-xs);color:var(--mut)}
+#log .fav.on{color:var(--star)}
+#log .fav.on .ico{fill:currentColor}
+#log .fav:hover{color:var(--star)}
+
+/* بطاقة النتيجة داخل الورقة */
+#out h2{font-size:var(--fs-xl)}
+#per100{margin-top:var(--s4)}
+#notes{margin-top:var(--s1)}
+#add{margin-top:var(--s5);min-height:56px;font-size:var(--fs-lg)}
+#errMsg{margin-top:var(--s4)}
+#busy{flex:1}
+
+/* الإعدادات */
+.calcRes{margin-top:var(--s4);padding:var(--s4);border-radius:var(--r-md);background:var(--surface-2)}
+.calcRes b{font-family:var(--f-display);font-size:var(--fs-xl);color:var(--brand)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3);margin-top:var(--s4)}
+details summary{cursor:pointer;min-height:var(--tap);display:flex;align-items:center;gap:var(--s2);font-weight:600;color:var(--brand);list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary .ico{transition:transform var(--d-2) var(--ease)}
+details[open] summary .ico{transform:rotate(180deg)}
+.about{text-align:center;padding-inline:var(--s4)}
+
+@media(min-width:900px){
+  :root{--page:1040px}
+  #v-today{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+  #v-today>.colA,#v-today>.colB{display:grid;gap:var(--s4)}
+  .top{padding-inline:var(--s1)}
+  #v-prefs{max-width:560px;margin-inline:auto}
+  .sheet{max-width:560px}
+  .tabbar .in{max-width:520px}
+}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.4-2h6.6l1.4 2h1.8A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/></symbol>
+    <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></symbol>
+    <symbol id="i-bar" viewBox="0 0 24 24"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M8 9v6M11 9v6M14 9v6M17 9v6"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1.5 1.5 0 0 0 1.5 1.4h7a1.5 1.5 0 0 0 1.5-1.4L18 7M9 7V4.5h6V7"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.5s6 6.4 6 10.6a6 6 0 0 1-12 0C6 9.9 12 3.5 12 3.5z"/></symbol>
+    <symbol id="i-scale" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8.5 9.5a5 5 0 0 1 7 0M12 9.5l1.5-1.8"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 8.5-8.5M16 7l2.5 2.5M14 9l2 2"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.2v.3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-plate" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><circle cx="12" cy="13" r="3.5"/><path d="M3 3.5v5a1.5 1.5 0 0 0 3 0v-5M4.5 9v11.5M21 3.5c-1.6.8-2 3.3-2 5.5h2v11.5"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 21a6.5 6.5 0 0 0 6.5-6.5c0-4.5-4-6.5-4.5-10.5-2.5 1.5-4 4-3.5 6.5-1-.5-1.8-1.5-2-2.5C6.8 9.5 5.5 11.8 5.5 14.5A6.5 6.5 0 0 0 12 21z"/></symbol>
+  </defs>
+</svg>
+
 <div class="wrap">
-  <header>
-    <h1>قارئ السعرات</h1>
-    <p class="mut">صوّر ملصق القيم الغذائية أو المنتج نفسه، وأنا أقرأ السعرات عنك.</p>
+  <header class="top">
+    <div class="t">
+      <h1 id="viewTitle">اليوم</h1>
+      <p class="mut" id="dateTxt"></p>
+    </div>
+    <a class="btn icon-btn" id="bcLink" href="barcode-app.html" hidden aria-label="امسح باركود المنتج" title="امسح باركود المنتج"><svg class="ico"><use href="#i-bar"/></svg></a>
   </header>
 
-  <section class="card hero" id="today" aria-label="ملخص اليوم">
-    <div class="ring">
-      <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="track" cx="100" cy="100" r="88"/><circle id="arc" cx="100" cy="100" r="88" stroke-dasharray="552.9" stroke-dashoffset="552.9"/></svg>
-      <div class="mid"><span id="eaten">0</span><span class="mut">سعرة من <span id="goalTxt">2000</span></span></div>
-    </div>
-    <div class="center"><span id="left"></span></div>
-  </section>
-
-  <section class="card" id="keyCard" hidden style="margin-top:var(--s4)">
-    <h2>مفتاح القراءة</h2>
-    <p class="mut" id="keyTxt" style="margin-top:var(--s1)">حتى تشتغل قراءة الصور هنا، ضع مفتاح Claude API مالتك مرة وحدة. ينحفظ على هذا الجهاز بس، وما يروح لأي مكان غير Anthropic. تسوّي المفتاح من console.anthropic.com، وكلفة كل صورة تنحسب على حسابك.</p>
-    <div class="row"><input type="password" id="keyIn" autocomplete="off" placeholder="sk-ant-..." aria-label="مفتاح Claude API"><button type="button" id="keySave" class="primary">احفظ</button></div>
-    <button type="button" id="keyDel" hidden style="margin-top:var(--s2)">احذف المفتاح من هذا الجهاز</button>
-  </section>
-
-  <section class="card in" id="res" hidden aria-live="polite">
-    <div class="prod">
-      <img id="pic" alt="صورة المنتج">
-      <div style="flex:1">
-        <div class="skel" id="busy"><b>أقرأ الصورة الآن…</b><i></i><i></i></div>
-        <div id="out" hidden>
-          <h2 id="pname"></h2>
-          <p class="tags"><span id="src"></span><span id="conf"></span></p>
-        </div>
-      </div>
-    </div>
-    <p class="err" id="errMsg" hidden></p>
-    <div id="detail" hidden>
-      <label class="qty" for="grams">الكمية التي ستأكلها <span class="mut">(غرام أو مل)</span></label>
-      <div class="row" style="margin-top:var(--s2)">
-        <input type="number" id="grams" inputmode="decimal" min="1" step="1">
-        <button id="srvBtn" type="button" hidden></button>
-      </div>
-      <div class="kbox"><span id="kc">0</span><span class="mut">سعرة لهذه الكمية</span></div>
-      <div id="mac"></div>
-      <p class="mut" id="per100"></p>
-      <p class="mut" id="notes"></p>
-      <button class="primary" id="add" type="button">أضف إلى سجل اليوم</button>
-    </div>
-  </section>
-
-  <div class="side">
-    <section class="part">
-      <h2>سجل اليوم</h2>
-      <ul id="log"></ul>
-      <div class="card empty" id="empty">
-        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="32" cy="34" r="20"/><circle cx="32" cy="34" r="12" opacity=".45"/><path d="M8 10v14M4 10v8a4 4 0 0 0 8 0v-8M56 10c-4 2-5 8-5 13h5v31"/></svg>
-        <b>صحنك فاضي اليوم</b>
-        <p class="mut">صوّر أول منتج بزر الكاميرا تحت، وسأسجّله لك هنا.</p>
-      </div>
-    </section>
-
-    <section class="part">
-      <h2>وجباتي المفضّلة</h2>
-      <div id="favs"></div>
-      <p class="mut" id="favEmpty">اضغط النجمة جنب أي وجبة بسجل اليوم حتى تحفظها هنا، وبعدين تضيفها بضغطة وحدة.</p>
-    </section>
-
-    <section class="part">
-      <h2>الماء</h2>
-      <div class="card">
-        <p class="mut" id="wTxt"></p>
-        <div class="cups" id="cups"></div>
-        <div class="row"><button type="button" id="wPlus" class="wbtn">أضف كوبًا</button><button type="button" id="wMinus">احذف كوبًا</button></div>
-      </div>
-    </section>
-
-    <section class="part">
-      <h2>وزنك</h2>
-      <div class="card">
-        <div class="wStat"><b id="wNow">—</b><span class="mut" id="wDelta"></span></div>
-        <svg id="wChart" role="img" aria-label="رسم بياني لتغيّر الوزن"></svg>
-        <p class="mut" id="wHint">سجّل وزنك كل كم يوم حتى يطلع الرسم البياني.</p>
-        <div class="row"><input type="number" id="wIn" inputmode="decimal" min="20" max="300" step="0.1" placeholder="وزن اليوم بالكيلو" aria-label="وزن اليوم بالكيلو"><button id="wSave" type="button" class="primary">سجّل الوزن</button></div>
-      </div>
-    </section>
-
-    <section class="part">
-      <h2>هدفك اليومي</h2>
-      <div class="card">
-        <div class="row" style="margin-top:0"><input type="number" id="goal" inputmode="numeric" min="500" step="50" aria-label="الهدف اليومي بالسعرات"><button id="saveGoal" type="button" class="primary">حفظ الهدف</button></div>
-        <details id="calc" style="margin-top:var(--s4)">
-          <summary><b>احسب هدفي من بياناتي</b></summary>
-          <div class="grid2">
-            <label>الجنس<select id="cSex"><option value="m">ذكر</option><option value="f">أنثى</option></select></label>
-            <label>العمر (سنة)<input type="number" id="cAge" inputmode="numeric" min="12" max="100"></label>
-            <label>الطول (سم)<input type="number" id="cH" inputmode="numeric" min="100" max="230"></label>
-            <label>الوزن (كغ)<input type="number" id="cW" inputmode="decimal" min="30" max="300" step="0.1"></label>
-            <label>النشاط<select id="cAct"><option value="1.2">قليل (عمل مكتبي)</option><option value="1.375">خفيف (رياضة 1 إلى 3 أيام)</option><option value="1.55">متوسط (3 إلى 5 أيام)</option><option value="1.725">عالي (6 إلى 7 أيام)</option><option value="1.9">عالي جدًا (عمل بدني أو تمرين مرتين)</option></select></label>
-            <label>هدفك<select id="cAim"><option value="-500">أنزّل وزن</option><option value="0">أثبّت وزني</option><option value="300">أزيد وزن</option></select></label>
+  <main>
+    <!-- ===== اليوم ===== -->
+    <div class="view" id="v-today">
+      <div class="colA">
+        <section class="card hero" id="today" aria-label="ملخص سعرات اليوم">
+          <div class="ring">
+            <svg viewBox="0 0 200 200" aria-hidden="true">
+              <defs><linearGradient id="ringG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--mint)"/><stop offset="1" stop-color="var(--brand)"/></linearGradient></defs>
+              <circle class="track" cx="100" cy="100" r="86"/><circle id="arc" cx="100" cy="100" r="86" stroke-dasharray="540.4" stroke-dashoffset="540.4"/>
+            </svg>
+            <div class="mid"><span id="eaten">0</span><span class="mut">سعرة من <span id="goalTxt">2000</span></span></div>
           </div>
-          <button id="cGo" type="button" class="primary" style="width:100%;margin-top:var(--s3)">احسب</button>
-          <div class="calcRes" id="cRes" hidden></div>
-        </details>
+          <span class="pill" id="left"></span>
+        </section>
+
+        <a class="nudge" id="keyNudge" href="#prefs" hidden>
+          <span class="badge"><svg class="ico"><use href="#i-key"/></svg></span>
+          <span>حتى تشتغل قراءة الصور، حط مفتاحك بالإعدادات.</span>
+          <svg class="ico" style="transform:rotate(90deg)"><use href="#i-chev"/></svg>
+        </a>
+
+        <section class="card water" aria-labelledby="hWater">
+          <div class="card-h"><span class="badge"><svg class="ico"><use href="#i-drop"/></svg></span><h2 id="hWater">الماء</h2></div>
+          <div class="cups" id="cups"></div>
+          <p class="mut" id="wTxt"></p>
+          <div class="row" style="margin-top:var(--s4)">
+            <button type="button" id="wPlus" class="wbtn"><svg class="ico"><use href="#i-plus"/></svg>كوب</button>
+            <button type="button" id="wMinus"><svg class="ico"><use href="#i-minus"/></svg>كوب</button>
+          </div>
+        </section>
+
+        <section class="card weight" aria-labelledby="hWeight">
+          <div class="card-h"><span class="badge"><svg class="ico"><use href="#i-scale"/></svg></span><h2 id="hWeight">وزنك</h2></div>
+          <div class="wStat"><b id="wNow">—</b><span class="mut" id="wDelta"></span></div>
+          <svg id="wChart" role="img" aria-label="رسم بياني لتغيّر الوزن"></svg>
+          <p class="mut" id="wHint" style="margin-top:var(--s2)">سجّل وزنك كم مرة بالأسبوع، وراح يطلعلك رسم يبيّن شلون دا يتغيّر.</p>
+          <div class="row"><input type="number" id="wIn" inputmode="decimal" min="20" max="300" step="0.1" placeholder="وزن اليوم بالكيلو" aria-label="وزن اليوم بالكيلو"><button id="wSave" type="button" class="primary">سجّل الوزن</button></div>
+        </section>
       </div>
-    </section>
-  </div>
-  <p class="mut note"><span id="bcLink" hidden><a href="barcode-app.html">أو امسح باركود المنتج</a>. </span>الأرقام تقديرية. عند وجود ملصق القيم الغذائية تُقرأ منه مباشرة، وبدونه تُقدَّر من نوع المنتج.</p>
+
+      <div class="colB">
+        <section aria-labelledby="hFav">
+          <div class="sec-h"><h2 id="hFav">وجباتي المفضّلة</h2></div>
+          <div class="favs" id="favs" style="margin-top:var(--s3)"></div>
+          <div class="card empty" id="favEmpty">
+            <span class="art"><svg class="ico"><use href="#i-star"/></svg></span>
+            <b>ماكو مفضّلة بعد</b>
+            <p class="mut">دوس النجمة جنب أي أكلة بالسجل حتى تنحفظ هنا، وبعدين تضيفها بدوسة وحدة.</p>
+          </div>
+        </section>
+
+        <section id="log-sec" aria-labelledby="hLog" style="margin-top:var(--s4)">
+          <div class="sec-h"><h2 id="hLog">سجل اليوم</h2></div>
+          <ul id="log" style="margin-top:var(--s3)"></ul>
+          <div class="card empty" id="empty" style="margin-top:var(--s3)">
+            <span class="art"><svg class="ico"><use href="#i-plate"/></svg></span>
+            <b>بعدك ما سجّلت أكل اليوم</b>
+            <p class="mut">صوّر أكلتك أو ملصقها بزر الكاميرا جوّه، وأني أحسبلك سعراتها.</p>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ===== الإعدادات ===== -->
+    <div class="view" id="v-prefs" hidden>
+      <section class="card" id="keyCard" hidden aria-labelledby="hKey">
+        <div class="card-h"><span class="badge"><svg class="ico"><use href="#i-key"/></svg></span><h2 id="hKey">مفتاح القراءة</h2></div>
+        <p class="mut" id="keyTxt">حتى تشتغل قراءة الصور هنا، ضع مفتاح Claude API مالتك مرة وحدة. ينحفظ على هذا الجهاز بس، وما يروح لأي مكان غير Anthropic. تسوّي المفتاح من console.anthropic.com، وكلفة كل صورة تنحسب على حسابك.</p>
+        <div class="row" style="margin-top:var(--s4)"><input type="password" id="keyIn" dir="ltr" autocomplete="off" placeholder="sk-ant-..." aria-label="مفتاح Claude API"><button type="button" id="keySave" class="primary">احفظ</button></div>
+        <button type="button" id="keyDel" class="ghost danger" hidden style="margin-top:var(--s2)"><svg class="ico"><use href="#i-trash"/></svg>احذف المفتاح من هذا الجهاز</button>
+      </section>
+
+      <section class="card" aria-labelledby="hGoal">
+        <div class="card-h"><span class="badge"><svg class="ico"><use href="#i-target"/></svg></span><h2 id="hGoal">هدفك اليومي</h2></div>
+        <div class="row"><input type="number" id="goal" inputmode="numeric" min="500" step="50" aria-label="الهدف اليومي بالسعرات"><button id="saveGoal" type="button" class="primary">حفظ الهدف</button></div>
+        <details id="calc" style="margin-top:var(--s3)">
+          <summary>احسب هدفي من بياناتي<svg class="ico"><use href="#i-chev"/></svg></summary>
+          <div class="grid2">
+            <label class="field">الجنس<select id="cSex"><option value="m">ذكر</option><option value="f">أنثى</option></select></label>
+            <label class="field">العمر (سنة)<input type="number" id="cAge" inputmode="numeric" min="12" max="100"></label>
+            <label class="field">الطول (سم)<input type="number" id="cH" inputmode="numeric" min="100" max="230"></label>
+            <label class="field">الوزن (كغ)<input type="number" id="cW" inputmode="decimal" min="30" max="300" step="0.1"></label>
+            <label class="field">النشاط<select id="cAct"><option value="1.2">قليل (عمل مكتبي)</option><option value="1.375">خفيف (رياضة 1 إلى 3 أيام)</option><option value="1.55">متوسط (3 إلى 5 أيام)</option><option value="1.725">عالي (6 إلى 7 أيام)</option><option value="1.9">عالي جدًا (عمل بدني أو تمرين مرتين)</option></select></label>
+            <label class="field">هدفك<select id="cAim"><option value="-500">أنزّل وزن</option><option value="0">أثبّت وزني</option><option value="300">أزيد وزن</option></select></label>
+          </div>
+          <button id="cGo" type="button" class="primary wide" style="margin-top:var(--s4)">احسب</button>
+          <div class="calcRes" id="cRes" hidden aria-live="polite"></div>
+        </details>
+      </section>
+
+      <p class="mut about">الأرقام تقديرية. عند وجود ملصق القيم الغذائية تُقرأ منه مباشرة، وبدونه تُقدَّر من نوع المنتج. كل بياناتك تبقى على هذا الجهاز.</p>
+    </div>
+  </main>
 </div>
 
-<div class="dock">
-  <label class="btn fab" id="shoot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>صوّر المنتج<input type="file" id="cam" accept="image/*" capture="environment"></label>
-  <label class="btn gal" aria-label="اختر صورة من المعرض" title="اختر صورة من المعرض"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><input type="file" id="gal" accept="image/*"></label>
-</div>
+<!-- ===== بطاقة المنتج (ورقة سفلية) ===== -->
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="res" hidden role="dialog" aria-modal="true" aria-labelledby="pname" aria-live="polite">
+  <span class="grab" aria-hidden="true"></span>
+  <div class="sheet-h"><button type="button" class="ghost icon-btn" id="resClose" aria-label="سكّر بطاقة المنتج"><svg class="ico"><use href="#i-x"/></svg></button></div>
+  <div class="prod">
+    <img id="pic" alt="صورة المنتج">
+    <div style="flex:1">
+      <div class="skel" id="busy" role="status"><span class="sr">دا أقرا الصورة</span><b aria-hidden="true">دا أقرا الصورة…</b><i></i><i class="w60"></i></div>
+      <div id="out" hidden>
+        <h2 id="pname"></h2>
+        <p class="tags"><span class="pill" id="src"></span><span class="pill" id="conf"></span></p>
+      </div>
+    </div>
+  </div>
+  <p class="note-err" id="errMsg" hidden></p>
+  <div class="skel" id="busy2" aria-hidden="true" style="margin-top:var(--s5)"><i class="blk"></i><i></i><i class="w40"></i></div>
+  <div id="detail" hidden>
+    <label class="qty" for="grams">الكمية التي ستأكلها <span class="mut">(غرام أو مل)</span></label>
+    <div class="row" style="margin-top:var(--s2)">
+      <input type="number" id="grams" inputmode="decimal" min="1" step="1">
+      <button id="srvBtn" type="button" hidden></button>
+    </div>
+    <div class="kbox"><span class="num" id="kc">0</span><span class="mut">سعرة لهذه الكمية</span></div>
+    <div class="macs" id="mac"></div>
+    <p class="mut" id="per100"></p>
+    <p class="mut" id="notes"></p>
+    <button class="primary wide" id="add" type="button"><svg class="ico"><use href="#i-plus"/></svg>أضف إلى سجل اليوم</button>
+  </div>
+</section>
+
+<!-- ===== شريط التنقّل ===== -->
+<nav class="tabbar" aria-label="التنقّل">
+  <div class="in">
+    <a class="tab" href="#today" data-v="today" aria-current="page"><svg class="ico"><use href="#i-home"/></svg>اليوم</a>
+    <label class="tab btn" title="اختر صورة من المعرض"><svg class="ico"><use href="#i-img"/></svg>المعرض<input type="file" id="gal" accept="image/*"></label>
+    <label class="btn fab" id="shoot" title="صوّر المنتج أو الملصق"><svg class="ico"><use href="#i-cam"/></svg><span class="sr">صوّر المنتج أو الملصق</span><input type="file" id="cam" accept="image/*" capture="environment"></label>
+    <a class="tab" href="#log" id="tabLog"><svg class="ico"><use href="#i-list"/></svg>السجل</a>
+    <a class="tab" href="#prefs" data-v="prefs"><svg class="ico"><use href="#i-gear"/></svg>الإعدادات</a>
+  </div>
+</nav>
 
 <script>
 {
@@ -293,27 +302,57 @@ const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 let goal=load('cr-goal',2000), logs=load('cr-log',{}), cur=null, sample=null;
 const num=x=>{const n=parseFloat(x);return isFinite(n)?n:0};
 const r=x=>Math.round(x);
-const CIRC=552.9;
+const CIRC=540.4;
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+const ic=n=>`<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 // العناصر الغذائية في بطاقة النتيجة: المفتاح، الاسم، اللون
 const MAC=[['protein','البروتين','--c-protein'],['carbs','الكربوهيدرات','--c-carbs'],['fat','الدهون','--c-fat'],['sugar','السكر','--c-sugar']];
-const STAR='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>';
-const TRASH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
+
+// ===== واجهة: تاريخ، تنقّل، ورقة، رسائل =====
+try{$('dateTxt').textContent=new Date().toLocaleDateString('ar-IQ-u-nu-latn',{weekday:'long',day:'numeric',month:'long'})}catch{}
+function route(){
+  const h=location.hash.slice(1),v=h==='prefs'?'prefs':'today';
+  $('v-today').hidden=v!=='today';$('v-prefs').hidden=v!=='prefs';
+  $('viewTitle').textContent=v==='prefs'?'الإعدادات':'اليوم';
+  for(const t of document.querySelectorAll('.tab[data-v]')){if(t.dataset.v===v)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')}
+  if(h==='log')$('log-sec').scrollIntoView({behavior:calm.matches?'auto':'smooth'});else scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+$('tabLog').addEventListener('click',e=>{if(location.hash==='#log'){e.preventDefault();route()}});
+let lastFocus=null;
+// الورقة نافذة: نعطّل ما خلفها حتى يبقى التركيز داخلها
+const behind=[document.querySelector('.wrap'),document.querySelector('.tabbar')];
+function openSheet(){if($('res').hidden)lastFocus=document.activeElement;$('res').hidden=false;document.body.classList.add('sheet-open');behind.forEach(e=>e.inert=true);$('resClose').focus({preventScroll:true})}
+function closeSheet(){$('res').hidden=true;document.body.classList.remove('sheet-open');behind.forEach(e=>e.inert=false);(lastFocus&&lastFocus!==document.body?lastFocus:$('cam')).focus?.({preventScroll:true})}
+$('resClose').addEventListener('click',closeSheet);
+$('scrim').addEventListener('click',closeSheet);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('res').hidden)closeSheet()});
+function toast(t){document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.innerHTML=ic('check');d.append(t);document.body.append(d);setTimeout(()=>d.remove(),2700)}
+let shown=0,countRaf=0;
+function countTo(el,to){
+  cancelAnimationFrame(countRaf);
+  const from=+el.textContent||0;shown=to;if(calm.matches||from===to){el.textContent=to;return}
+  const t0=performance.now(),D=900;
+  const step=t=>{const k=Math.min((t-t0)/D,1),e=1-(1-k)**3;el.textContent=r(from+(to-from)*e);if(k<1)countRaf=requestAnimationFrame(step)};
+  countRaf=requestAnimationFrame(step);
+}
 
 function renderLog(){
   const items=logs[today()]||[];
   const sum=items.reduce((a,b)=>a+b.kcal,0);
-  $('eaten').textContent=r(sum);$('goalTxt').textContent=goal;$('goal').value=goal;
+  countTo($('eaten'),r(sum));$('goalTxt').textContent=goal;$('goal').value=goal;
   const left=goal-sum;
-  $('left').textContent=left>=0?`متبقٍ ${r(left)} سعرة`:`تجاوزت الهدف بـ ${r(-left)} سعرة`;
+  $('left').innerHTML=left>=0?`${ic('flame')}<span></span>`:`${ic('alert')}<span></span>`;
+  $('left').lastChild.textContent=left>=0?`متبقٍ ${r(left)} سعرة`:`تجاوزت الهدف بـ ${r(-left)} سعرة`;
   $('today').classList.toggle('over',left<0);
-  $('arc').setAttribute('stroke-dashoffset',CIRC*(1-Math.min(sum/goal,1)));
+  requestAnimationFrame(()=>$('arc').setAttribute('stroke-dashoffset',CIRC*(1-Math.min(sum/goal,1))));
   $('empty').hidden=items.length>0;
-  $('log').innerHTML=items.map((it,i)=>`<li class="card in"><span class="t"><b>${esc(it.name)}</b><span class="mut">${r(it.grams)} غ، الساعة ${esc(it.time)}</span></span><span class="k">${r(it.kcal)}</span><button type="button" class="fav ${isFav(it)?'on':''}" data-f="${i}" aria-label="احفظ ${esc(it.name)} بالمفضّلة" aria-pressed="${isFav(it)}">${STAR}</button><button type="button" data-i="${i}" aria-label="احذف ${esc(it.name)}">${TRASH}</button></li>`).join('');
+  $('log').innerHTML=items.map((it,i)=>`<li class="card"><span class="t"><b>${esc(it.name)}</b><span class="mut">${r(it.grams)} غ، الساعة ${esc(it.time)}</span></span><span class="k"><span class="num">${r(it.kcal)}</span><small>سعرة</small></span><button type="button" class="ghost icon-btn fav ${isFav(it)?'on':''}" data-f="${i}" aria-label="احفظ ${esc(it.name)} بالمفضّلة" aria-pressed="${isFav(it)}">${ic('star')}</button><button type="button" class="ghost icon-btn danger" data-i="${i}" aria-label="احذف ${esc(it.name)}">${ic('trash')}</button></li>`).join('');
 }
 $('log').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const items=logs[today()]||[];
   if(b.dataset.f!=null){toggleFav(items[+b.dataset.f]);return}
   if(b.dataset.i!=null){items.splice(+b.dataset.i,1);save('cr-log',logs);renderLog()}});
-$('saveGoal').addEventListener('click',()=>{const g=num($('goal').value);if(g>=500){goal=r(g);save('cr-goal',goal);renderLog()}});
+$('saveGoal').addEventListener('click',()=>{const g=num($('goal').value);if(g>=500){goal=r(g);save('cr-goal',goal);renderLog();toast('انحفظ هدفك')}});
 
 async function shrink(file){
   const img=await createImageBitmap(file);
@@ -331,27 +370,35 @@ const PROMPT=`أنت قارئ قيم غذائية. في الصورة منتج غ
 {"is_food":true,"name":"اسم المنتج بالعربية (مع الاسم التجاري إن ظهر)","source":"label|estimate","per100":{"kcal":0,"protein":0,"carbs":0,"fat":0,"sugar":0},"serving_g":null,"package_g":null,"confidence":"high|medium|low","notes":"ملاحظة قصيرة بالعربية، مثل حجم الحصة المكتوب أو سبب التقدير"}
 serving_g هو حجم الحصة بالغرام إن كُتب، و package_g الوزن الصافي للعبوة إن ظهر، وإلا null. الأرقام أرقام وليست نصوصًا.`;
 
+let readId=0;
 async function handle(file){
   if(!file)return;
-  $('res').hidden=false;$('busy').hidden=false;$('out').hidden=true;$('detail').hidden=true;$('errMsg').hidden=true;
+  const id=++readId;
+  $('busy').hidden=false;$('busy2').hidden=false;$('out').hidden=true;$('detail').hidden=true;$('errMsg').hidden=true;
   $('pic').src=URL.createObjectURL(file);
-  $('res').scrollIntoView({behavior:'smooth',block:'start'});
+  openSheet();$('shoot').classList.add('busy');
   try{
-    if(!sample&&!apiKey)throw {message:'ضع مفتاح Claude API بقسم «مفتاح القراءة» حتى أقدر أقرأ الصورة.'};
+    if(!sample&&!apiKey)throw {message:'حط مفتاح Claude API بالإعدادات حتى أكدر أقرا الصورة.'};
+    if(!sample&&!navigator.onLine)throw {message:'ماكو إنترنت هسه. القراءة تحتاج نت، بس سجلك محفوظ. جرّب من يرجع النت.'};
     const blob=await shrink(file);
     const v=sample?await sample.json(PROMPT,{images:[blob],modelTier:'default'}):await direct(blob);
-    if(!v||v.is_food===false)throw {message:'ما لقيت طعامًا في الصورة. قرّب الكاميرا من الملصق وجرّب مرة ثانية.'};
+    if(id!==readId)return;
+    if(!v||v.is_food===false)throw {message:'ما لكيت أكل بالصورة. قرّب الكاميرا من الملصق وجرّب مرة لخ.'};
     const p=v.per100||{};
     cur={name:v.name||'منتج',src:v.source,conf:v.confidence,notes:v.notes,serving:num(v.serving_g)||null,pkg:num(v.package_g)||null,
       p:{kcal:num(p.kcal),protein:num(p.protein),carbs:num(p.carbs),fat:num(p.fat),sugar:num(p.sugar)}};
     show();
   }catch(e){
-    $('errMsg').textContent=e?.code==='rate_limited'?'وصلنا لحد الاستخدام مؤقتًا. انتظر دقيقة وجرّب مرة ثانية.':(e?.message||'ما قدرت أقرأ الصورة. جرّب صورة أوضح بإضاءة أفضل.');
+    if(id!==readId)return;
+    if($('res').hidden)openSheet();
+    $('errMsg').innerHTML=ic('alert')+'<span></span>';
+    $('errMsg').lastChild.textContent=e?.code==='rate_limited'?'وصلنا لحد الاستخدام مؤقتًا. اصبر دقيقة وجرّب مرة لخ.':(e?.message||'ما كدرت أقرا الصورة. جرّب صورة أوضح بضوه أحسن.');
     $('errMsg').hidden=false;
-  }finally{$('busy').hidden=true}
+  }finally{if(id===readId){$('busy').hidden=true;$('busy2').hidden=true;$('shoot').classList.remove('busy')}}
 }
 
 function show(){
+  if($('res').hidden)openSheet();
   $('out').hidden=false;$('detail').hidden=false;
   $('pname').textContent=cur.name;
   $('src').textContent=cur.src==='label'?'مقروء من الملصق':'تقدير';
@@ -375,17 +422,20 @@ $('add').addEventListener('click',()=>{
   if(!cur)return;const g=num($('grams').value);if(g<=0)return;
   const d=today(),t=new Date(),f=g/100,p=cur.p;
   (logs[d]=logs[d]||[]).push({name:cur.name,grams:g,kcal:p.kcal*f,protein:p.protein*f,carbs:p.carbs*f,fat:p.fat*f,sugar:p.sugar*f,time:t.getHours()+':'+String(t.getMinutes()).padStart(2,'0')});
-  save('cr-log',logs);renderLog();$('res').hidden=true;cur=null;scrollTo({top:0,behavior:'smooth'});
+  save('cr-log',logs);renderLog();closeSheet();cur=null;toast('انضافت لسجل اليوم');
+  if(location.hash==='#prefs')location.hash='today';scrollTo({top:0,behavior:calm.matches?'auto':'smooth'});
 });
 for(const id of ['cam','gal'])$(id).addEventListener('change',e=>{handle(e.target.files[0]);e.target.value=''});
 
 let water=load('cr-water',{}),wGoal=8;
 function renderWater(){const c=water[today()]||0;$('wTxt').textContent=`${c} من ${wGoal} أكواب (الكوب 250 مل)`;
-  $('cups').innerHTML=Array.from({length:Math.max(wGoal,c)},(_,i)=>`<button type="button" data-c="${i}" class="${i<c?'on':''}" aria-label="كوب ${i+1}" aria-pressed="${i<c}"></button>`).join('')}
+  $('cups').innerHTML=Array.from({length:Math.max(wGoal,c)},(_,i)=>`<button type="button" data-c="${i}" class="${i<c?'on':''}" aria-label="كوب ${i+1}" aria-pressed="${i<c}"><i></i></button>`).join('')}
 const setW=v=>{water[today()]=Math.max(0,v);save('cr-water',water);renderWater()};
-$('cups').addEventListener('click',e=>{const i=e.target.dataset.c;if(i==null)return;const c=water[today()]||0;setW(+i<c?+i:+i+1)});
+$('cups').addEventListener('click',e=>{const i=e.target.closest('button')?.dataset.c;if(i==null)return;const c=water[today()]||0;setW(+i<c?+i:+i+1)});
 $('wPlus').addEventListener('click',()=>setW((water[today()]||0)+1));
 $('wMinus').addEventListener('click',()=>setW((water[today()]||0)-1));
+$('wPlus').setAttribute('aria-label','أضف كوب ماء');$('wMinus').setAttribute('aria-label','احذف كوب ماء');
+
 // ===== المفضّلة =====
 let favs=load('cr-fav',[]);
 const favKey=x=>x.name+'|'+r(x.grams);
@@ -393,18 +443,18 @@ const isFav=x=>favs.some(f=>favKey(f)===favKey(x));
 function toggleFav(it){
   if(!it)return;
   if(isFav(it))favs=favs.filter(f=>favKey(f)!==favKey(it));
-  else favs.push({name:it.name,grams:it.grams,kcal:it.kcal,protein:num(it.protein),carbs:num(it.carbs),fat:num(it.fat),sugar:num(it.sugar)});
+  else{favs.push({name:it.name,grams:it.grams,kcal:it.kcal,protein:num(it.protein),carbs:num(it.carbs),fat:num(it.fat),sugar:num(it.sugar)});toast('انحفظت بالمفضّلة')}
   save('cr-fav',favs);renderFavs();renderLog();
 }
 function renderFavs(){
-  $('favEmpty').hidden=favs.length>0;
-  $('favs').innerHTML=favs.map((f,i)=>`<span class="chip"><span>${esc(f.name)} <span class="mut">${r(f.kcal)} سعرة</span></span><button type="button" data-a="${i}" aria-label="أضف ${esc(f.name)} لسجل اليوم">أضف</button><button type="button" class="x" data-x="${i}" aria-label="احذف ${esc(f.name)} من المفضّلة">✕</button></span>`).join('');
+  $('favEmpty').hidden=favs.length>0;$('favs').hidden=!favs.length;
+  $('favs').innerHTML=favs.map((f,i)=>`<div class="fav-c"><div><b>${esc(f.name)}</b><span class="mut"><span class="k num">${r(f.kcal)}</span> سعرة، ${r(f.grams)} غ</span></div><div class="acts"><button type="button" class="primary" data-a="${i}" aria-label="أضف ${esc(f.name)} لسجل اليوم">${ic('plus')}أضف</button><button type="button" class="ghost icon-btn danger" data-x="${i}" aria-label="احذف ${esc(f.name)} من المفضّلة">${ic('x')}</button></div></div>`).join('');
 }
 $('favs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.x!=null){favs.splice(+b.dataset.x,1);save('cr-fav',favs);renderFavs();renderLog();return}
   const f=favs[+b.dataset.a];if(!f)return;const t=new Date();
   (logs[today()]=logs[today()]||[]).push({...f,time:t.getHours()+':'+String(t.getMinutes()).padStart(2,'0')});
-  save('cr-log',logs);renderLog();scrollTo({top:0,behavior:'smooth'});
+  save('cr-log',logs);renderLog();toast('انضافت لسجل اليوم');scrollTo({top:0,behavior:calm.matches?'auto':'smooth'});
 });
 
 // ===== الوزن =====
@@ -418,20 +468,27 @@ function renderWeight(){
   $('wHint').hidden=L.length>1;drawW();
 }
 function drawW(){
-  const svg=$('wChart'),L=wList().slice(-30);svg.hidden=L.length<2;if(L.length<2){svg.innerHTML='';return}
-  const W=svg.clientWidth||300,H=180,pl=8,pr=40,pt=14,pb=24;
+  const svg=$('wChart'),L=wList().slice(-30);svg.toggleAttribute('hidden',L.length<2);if(L.length<2){svg.innerHTML='';return}
+  const W=svg.clientWidth||300,H=170,pl=8,pr=44,pt=30,pb=24; // الزمن من اليمين لليسار (RTL)
   const vs=L.map(x=>x[1]),mn=Math.min(...vs),mx=Math.max(...vs),span=(mx-mn)||1;
-  const X=i=>pl+(W-pl-pr)*(i/(L.length-1)),Y=v=>pt+(H-pt-pb)*(1-(v-mn)/span);
-  const pts=L.map((x,i)=>`${X(i).toFixed(1)},${Y(x[1]).toFixed(1)}`);
+  const X=i=>(W-pr)-(W-pl-pr)*(i/(L.length-1)),Y=v=>pt+(H-pt-pb)*(1-(v-mn)/span);
+  const P=L.map((x,i)=>[X(i),Y(x[1])]);
+  // منحنى ناعم يمرّ بكل النقاط
+  let d=`M${P[0][0].toFixed(1)},${P[0][1].toFixed(1)}`;
+  for(let i=1;i<P.length;i++){const [x0,y0]=P[i-1],[x1,y1]=P[i],cx=(x0+x1)/2;d+=` C${cx.toFixed(1)},${y0.toFixed(1)} ${cx.toFixed(1)},${y1.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}`}
+  const [lx,ly]=P[P.length-1],lv=L[L.length-1][1],tw=String(lv).length*7+16,tx=Math.min(Math.max(pl,lx-tw/2),W-pr-tw);
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  svg.innerHTML=`<line class="gl" x1="${pl}" x2="${W-pr}" y1="${Y(mx)}" y2="${Y(mx)}"/><line class="gl" x1="${pl}" x2="${W-pr}" y1="${Y(mn)}" y2="${Y(mn)}"/>
-  <text x="${W-pr+6}" y="${Y(mx)+4}">${mx}</text><text x="${W-pr+6}" y="${Y(mn)+4}">${mn}</text>
-  <polygon class="ar" points="${X(0)},${H-pb} ${pts.join(' ')} ${X(L.length-1)},${H-pb}"/>
-  <polyline class="ln" points="${pts.join(' ')}"/>${L.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x[1])}" r="4"><title>${x[0]}: ${x[1]} كغ</title></circle>`).join('')}
-  <text x="${pl}" y="${H-6}">${L[0][0].slice(5)}</text><text x="${W-pr}" y="${H-6}" text-anchor="end">${L[L.length-1][0].slice(5)}</text>`;
+  svg.innerHTML=`<defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--mint)" stop-opacity=".35"/><stop offset="1" stop-color="var(--mint)" stop-opacity="0"/></linearGradient></defs>
+  <line class="gl" x1="${pl}" x2="${W-pr}" y1="${Y(mx)}" y2="${Y(mx)}"/><line class="gl" x1="${pl}" x2="${W-pr}" y1="${Y(mn)}" y2="${Y(mn)}"/>
+  <text x="${W-pr+8}" y="${Y(mx)+4}">${mx}</text><text x="${W-pr+8}" y="${Y(mn)+4}">${mn}</text>
+  <path d="${d} L${lx.toFixed(1)},${H-pb} L${P[0][0].toFixed(1)},${H-pb}Z" fill="url(#wg)"/>
+  <path class="ln" d="${d}"/>${P.slice(0,-1).map(([x,y],i)=>`<circle class="pt" cx="${x}" cy="${y}" r="3.5"><title>${L[i][0]}: ${L[i][1]} كغ</title></circle>`).join('')}
+  <circle class="last" cx="${lx}" cy="${ly}" r="6"><title>${L[L.length-1][0]}: ${lv} كغ</title></circle>
+  <rect class="tag" x="${tx}" y="${ly-30}" width="${tw}" height="20" rx="10"/><text class="tagt" x="${tx+tw/2}" y="${ly-16}" text-anchor="middle">${lv}</text>
+  <text x="${W-pr}" y="${H-6}" text-anchor="end">${L[0][0].slice(5)}</text><text x="${pl}" y="${H-6}">${L[L.length-1][0].slice(5)}</text>`;
 }
 const wRO=new ResizeObserver(drawW);wRO.observe($('wChart'));
-$('wSave').addEventListener('click',()=>{const v=num($('wIn').value);if(v<20||v>300)return;weights[today()]=Math.round(v*10)/10;save('cr-weight',weights);$('wIn').value='';$('cW').value=weights[today()];renderWeight()});
+$('wSave').addEventListener('click',()=>{const v=num($('wIn').value);if(v<20||v>300)return;weights[today()]=Math.round(v*10)/10;save('cr-weight',weights);$('wIn').value='';$('cW').value=weights[today()];renderWeight();toast('انسجّل وزنك')});
 
 // ===== حاسبة الهدف (معادلة Mifflin-St Jeor) =====
 let prof=load('cr-profile',{sex:'m',age:'',h:'',act:'1.375',aim:'-500'});
@@ -440,11 +497,11 @@ $('cSex').value=prof.sex;$('cAge').value=prof.age;$('cH').value=prof.h;$('cAct')
 $('cGo').addEventListener('click',()=>{
   const sex=$('cSex').value,age=num($('cAge').value),h=num($('cH').value),w=num($('cW').value),act=num($('cAct').value),aim=num($('cAim').value);
   const out=$('cRes');out.hidden=false;
-  if(!(age>=12&&h>=100&&w>=30)){out.innerHTML='<span class="mut">اكتب العمر والطول والوزن حتى أحسب.</span>';return}
+  if(!(age>=12&&h>=100&&w>=30)){out.innerHTML='<span class="mut">اكتب العمر والطول والوزن حتى أحسبلك.</span>';return}
   prof={sex,age,h,act:$('cAct').value,aim:$('cAim').value};save('cr-profile',prof);
   const bmr=10*w+6.25*h-5*age+(sex==='m'?5:-161),tdee=bmr*act;
   const g=Math.max(sex==='m'?1500:1200,Math.round((tdee+aim)/50)*50);
-  out.innerHTML=`جسمك يحرق تقريبًا <b>${r(tdee)}</b> سعرة باليوم.<br>هدفك المقترح: <b>${g}</b> سعرة. <button type="button" id="cUse" class="primary" style="margin-top:var(--s2)">اعتمد هذا الهدف</button><p class="mut" style="margin-top:var(--s2)">الحساب تقديري. إذا عندك حالة صحية خاصة راجع طبيب أو أخصائي تغذية.</p>`;
+  out.innerHTML=`جسمك يحرق تقريبًا <b>${r(tdee)}</b> سعرة باليوم.<br>هدفك المقترح: <b>${g}</b> سعرة. <button type="button" id="cUse" class="primary wide" style="margin-top:var(--s3)">اعتمد هذا الهدف</button><p class="mut" style="margin-top:var(--s2)">الحساب تقديري. إذا عندك حالة صحية خاصة راجع طبيب أو أخصائي تغذية.</p>`;
   $('cUse').addEventListener('click',()=>{goal=g;save('cr-goal',goal);renderLog();out.innerHTML=`<span>صار هدفك ${g} سعرة باليوم.</span>`});
 });
 
@@ -452,11 +509,12 @@ renderFavs();
 renderWeight();
 renderWater();
 renderLog();
+route();
 // ===== القراءة خارج Claude (مثل GitHub Pages): مفتاح المستخدم محفوظ على جهازه فقط =====
 let apiKey=load('cr-key','');
 function renderKey(){$('keyCard').hidden=!!sample;$('bcLink').hidden=!!sample;$('keyDel').hidden=!apiKey;$('keyIn').value='';
-  $('keyIn').placeholder=apiKey?'المفتاح محفوظ ✓':'sk-ant-...'}
-$('keySave').addEventListener('click',()=>{const k=$('keyIn').value.trim();if(!k.startsWith('sk-ant-'))return;apiKey=k;save('cr-key',k);renderKey()});
+  $('keyIn').placeholder=apiKey?'المفتاح محفوظ على هذا الجهاز':'sk-ant-...';$('keyNudge').hidden=!!sample||!!apiKey}
+$('keySave').addEventListener('click',()=>{const k=$('keyIn').value.trim();if(!k.startsWith('sk-ant-'))return;apiKey=k;save('cr-key',k);renderKey();toast('انحفظ المفتاح')});
 $('keyDel').addEventListener('click',()=>{apiKey='';try{localStorage.removeItem('cr-key')}catch{};renderKey()});
 const b64=blob=>new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.onerror=no;fr.readAsDataURL(blob)});
 async function direct(blob){
@@ -468,18 +526,20 @@ async function direct(blob){
       betas:['server-side-fallback-2026-07-01'],fallbacks:'default',
       messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:await b64(blob)}},{type:'text',text:PROMPT}]}]});
   }catch(e){
-    if(e instanceof Anthropic.AuthenticationError)throw {message:'المفتاح غير صحيح. تأكد منه بقسم «مفتاح القراءة».'};
+    if(e instanceof Anthropic.AuthenticationError)throw {message:'المفتاح مو صحيح. تأكد منه بالإعدادات.'};
     if(e instanceof Anthropic.RateLimitError)throw {code:'rate_limited'};
-    if(e instanceof Anthropic.APIConnectionError)throw {message:'ما أكدر أتصل. تأكد من الإنترنت وجرّب مرة ثانية.'};
-    throw {message:'صار خطأ بالقراءة. جرّب مرة ثانية.'};
+    if(e instanceof Anthropic.APIConnectionError)throw {message:'ما أكدر أتصل. تأكد من الإنترنت وجرّب مرة لخ.'};
+    throw {message:'صار خطأ بالقراءة. جرّب مرة لخ.'};
   }
-  if(res.stop_reason==='refusal')throw {message:'ما قدرت أقرأ هذه الصورة.'};
+  if(res.stop_reason==='refusal')throw {message:'ما كدرت أقرا هاي الصورة.'};
   const t=res.content.filter(b=>b.type==='text').map(b=>b.text).join('');
   const m=t.match(/\{[\s\S]*\}/);if(!m)throw {message:'ما فهمت الرد. جرّب صورة أوضح.'};
   return JSON.parse(m[0]);
 }
 renderKey();
 (async()=>{try{const s=await window.claude?.use?.('sample');const lim=s&&await s.limits();if(s&&lim?.images)sample=s}catch{}renderKey()})();
+// ===== PWA: يشتغل بدون نت عند فتحه من الموقع (ما يشتغل داخل Claude) =====
+try{if('serviceWorker' in navigator&&/^https:|^http:\/\/localhost/.test(location.href))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}catch{}
 }
 </script>
 </body>
